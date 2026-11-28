@@ -123,7 +123,6 @@ export const useCdTimerWindowStore = defineStore(
       pinned: true,
       showShortcut: null as string | null,
       timerType: 'countdown' as 'countdown' | 'countup',
-      ultimateEnabled: true,
       reportKinds: ['flash'] as TimerReportKind[],
       reverseAdjustmentDirection: false
     })

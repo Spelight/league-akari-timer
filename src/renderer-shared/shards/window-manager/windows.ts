@@ -176,10 +176,6 @@ export class AkariCdTimerWindow extends BaseAkariWindowRenderer<
     return this._context.setting.set(MAIN_SHARD_NAMESPACE_CD_TIMER_WINDOW, 'timerType', value)
   }
 
-  setUltimateEnabled(value: boolean) {
-    return this._context.setting.set(MAIN_SHARD_NAMESPACE_CD_TIMER_WINDOW, 'ultimateEnabled', value)
-  }
-
   setReportKinds(value: TimerReportKind[]) {
     return this._context.setting.set(MAIN_SHARD_NAMESPACE_CD_TIMER_WINDOW, 'reportKinds', value)
   }

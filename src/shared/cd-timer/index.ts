@@ -1,10 +1,9 @@
 import type { PlayerList } from '../types/game-client'
-import type { ChampSpell, ChampionSimple, SummonerSpell } from '../types/league-client/game-data'
+import type { ChampionSimple, SummonerSpell } from '../types/league-client/game-data'
 
 export interface TimerRow {
   id: string
   championId: number | null
-  level?: number
   label: string
   position: string
   spell1Id: number
@@ -19,65 +18,19 @@ export interface TimerLiveData {
   players: PlayerList[]
 }
 
-export type TimerSlot = 'd' | 'f' | 'r'
-export type TimerReportKind = 'flash' | 'summoner' | 'ultimate'
+export type TimerSlot = 'd' | 'f'
+export type TimerReportKind = 'flash' | 'summoner'
 
 export function shouldReportTimer(
   row: Pick<TimerRow, 'spell1Id' | 'spell2Id'>,
   slot: TimerSlot,
   kinds: readonly TimerReportKind[]
 ) {
-  if (slot === 'r') return kinds.includes('ultimate')
   return kinds.includes('summoner') || (kinds.includes('flash') && isFlashTimerSlot(row, slot))
 }
 
 export function isFlashTimerSlot(row: Pick<TimerRow, 'spell1Id' | 'spell2Id'>, slot: TimerSlot) {
   return (slot === 'd' && row.spell1Id === 4) || (slot === 'f' && row.spell2Id === 4)
-}
-
-// Client assets may report maxLevel=0 and pad coefficients to six entries.
-// These champions do not follow the ordinary three-rank ultimate progression.
-const SPECIAL_ULTIMATE_RANKS: Record<number, number> = { 43: 4, 60: 4, 76: 4, 77: 6, 126: 4 }
-
-function ultimateMaxRank(spell: ChampSpell, championId?: number | null) {
-  if (spell.maxLevel > 0) return spell.maxLevel
-  return SPECIAL_ULTIMATE_RANKS[championId ?? 0] ?? 3
-}
-
-export function ultimateRankCooldowns(
-  spell: ChampSpell | null | undefined,
-  championId?: number | null
-) {
-  if (!spell) return []
-  return spell.cooldownCoefficients
-    .slice(0, ultimateMaxRank(spell, championId))
-    .map((seconds, i) => ({
-      rank: i + 1,
-      seconds: Number.isFinite(seconds) && seconds > 0 ? seconds : null
-    }))
-}
-
-/** Ordinary three-rank ultimates only; this estimates skill allocation, not actual enemy ranks. */
-export function estimateUltimateCooldown(
-  spell: ChampSpell | null | undefined,
-  level?: number,
-  championId?: number | null
-) {
-  if (
-    !spell ||
-    SPECIAL_ULTIMATE_RANKS[championId ?? 0] ||
-    ultimateMaxRank(spell, championId) !== 3 ||
-    !Number.isFinite(level) ||
-    level! < 6
-  )
-    return null
-  const rank = level! >= 16 ? 3 : level! >= 11 ? 2 : 1
-  const seconds = ultimateRankCooldowns(spell, championId)[rank - 1]?.seconds
-  return seconds ? { rank, seconds } : null
-}
-
-export function adjustUltimateCooldown(current: number | null, delta: number) {
-  return Math.min(600, Math.max(1, (current ?? 120) + delta))
 }
 
 export const POSITIONS = ['top', 'jug', 'mid', 'ad', 'sup'] as const
@@ -159,7 +112,6 @@ export function liveEnemyRows(
             ? `champion-${p.rawChampionName.replace(/^game_character_displayname_/, '').toLowerCase()}`
             : `live-${p.riotId || p.summonerName}`,
         championId: champion?.id ?? null,
-        level: p.level,
         position,
         label: position || p.championName,
         spell1Id: spellId(p.summonerSpells.summonerSpellOne) || previous?.spell1Id || 0,

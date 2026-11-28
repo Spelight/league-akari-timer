@@ -19,12 +19,6 @@ export class CdTimerWindowSettings {
    */
   timerType: 'countdown' | 'countup' = 'countdown'
 
-  ultimateEnabled = true
-
-  setUltimateEnabled(value: boolean) {
-    this.ultimateEnabled = value
-  }
-
   reportKinds: TimerReportKind[] = ['flash']
 
   setReportKinds(value: TimerReportKind[]) {

@@ -66,13 +66,12 @@ export class AkariCdTimerWindow extends BaseAkariWindow<CdTimerWindowState, CdTi
         },
         showShortcut: { default: settings.showShortcut, schema: z.string().nullable() },
         timerType: { default: settings.timerType, schema: z.enum(['countdown', 'countup']) },
-        ultimateEnabled: {
-          default: settings.ultimateEnabled,
-          schema: z.boolean()
-        },
         reportKinds: {
           default: settings.reportKinds,
-          schema: z.array(z.enum(['flash', 'summoner', 'ultimate'])).max(3)
+          schema: z.preprocess(
+            (value) => (Array.isArray(value) ? value.filter((kind) => kind !== 'ultimate') : value),
+            z.array(z.enum(['flash', 'summoner'])).max(2)
+          )
         },
         reverseAdjustmentDirection: {
           default: settings.reverseAdjustmentDirection,
@@ -303,8 +302,7 @@ export class AkariCdTimerWindow extends BaseAkariWindow<CdTimerWindowState, CdTi
       'showShortcut',
       'timerType',
       'reverseAdjustmentDirection',
-      'reportKinds',
-      'ultimateEnabled'
+      'reportKinds'
     ] as const
   }
 }
