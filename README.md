@@ -6,6 +6,8 @@
 
 这是一个已有开源项目上的功能扩展作品。Electron 应用框架、LCU 接入、原生输入模块和其他客户端功能来自上游；本 fork 主要实现计时器的数据接入、排序、时间换算、鼠标交互及批量报时。实现过程使用了 AI 编程辅助。
 
+升级前基线资料：[完整功能说明](docs/releases/20261129-baseline-features.md) · [备份恢复指南](docs/releases/20261129-baseline-restore.md)。这两份文档记录现版本的所有功能分区、默认设置和已知限制，不代表新复盘功能已经实现。
+
 [下载 Windows 预览版](https://github.com/Spelight/league-akari-timer/releases) · [实现说明](docs/timer/implementation.md) · [验证与限制](docs/timer/validation.md) · [软件审查与功能建议](docs/reviews/2026-11-29.md) · [上游 README](docs/UPSTREAM_README.md)
 
 <p>
