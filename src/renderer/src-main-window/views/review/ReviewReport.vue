@@ -1,6 +1,11 @@
 <template>
-  <!-- Report surface: measured comparisons lead; teal/coral identify the two sides.
-     Existing desktop theme and analysis contracts remain authoritative. No synthetic scores. -->
+  <!-- PURPOSE: Read a match report that explains measured performance and suggests one next step.
+     STRUCTURE: An open written summary, matchup prose with its chart, team economy with
+     explained changes, up to three selected moments, then personal history. Raw events are evidence.
+     FIRST VIEWPORT: Match identity, scope control, a legible multi-paragraph assessment and next step.
+     CONSTRAINTS: Deterministic worker rules, recorded times, no invented causes or opaque scores.
+     FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review,
+     the verdict, DESIGN.md, and every shipping raster carrying its provenance. -->
   <div class="report">
     <header v-if="player" class="report-hero">
       <div class="player-identity">
@@ -50,40 +55,13 @@
       t('review.notComparable')
     }}</NAlert>
     <template v-if="player">
-      <section aria-labelledby="review-highlights" class="summary-section">
-        <h2 id="review-highlights">{{ t('review.summary') }}</h2>
-        <div class="highlights">
-          <div v-for="finding in player.highlights" :key="finding.id" class="highlight">
-            <NTag
-              size="small"
-              :type="
-                finding.kind === 'strength'
-                  ? 'success'
-                  : finding.kind === 'attention'
-                    ? 'warning'
-                    : 'default'
-              "
-              >{{ t(`review.${finding.dimension}`) }}</NTag
-            >
-            <NCollapse
-              ><NCollapseItem :name="finding.id" :title="finding.title">
-                <p>{{ finding.description }}</p>
-                <NText depth="3">{{
-                  finding.evidence
-                    .map(
-                      (item) =>
-                        `${item.label}: ${typeof item.value === 'number' ? number(item.value) : item.value}${item.unit ?? ''}`
-                    )
-                    .join(' · ')
-                }}</NText>
-              </NCollapseItem></NCollapse
-            >
-            <p v-if="finding.suggestion" class="advice">{{ finding.suggestion }}</p>
-          </div>
+      <section v-if="narrative" aria-labelledby="review-highlights" class="summary-section">
+        <h2 id="review-highlights">{{ t('review.narrative.summary') }}</h2>
+        <ReviewPassage :passage="narrative.overview" />
+        <div v-if="nextStep" class="next-step">
+          <strong>{{ t('review.narrative.nextStep') }}</strong>
+          <p>{{ nextStep }}</p>
         </div>
-        <NText v-if="!player.findings.some((f) => f.kind === 'attention')" depth="3">{{
-          t('review.noAttention')
-        }}</NText>
       </section>
       <section class="comparison-section">
         <div class="section-heading">
@@ -112,6 +90,11 @@
               ><ChampionIcon :champion-id="player.opponent.championId" class="matchup-champion" />
             </div>
           </div>
+          <ReviewPassage
+            v-if="narrative?.matchup"
+            :passage="narrative.matchup"
+            class="chart-analysis"
+          />
           <ComparisonChart
             v-if="range === 'full' || interval"
             :rows="comparisonRows"
@@ -146,35 +129,74 @@
         </template>
         <NEmpty v-else :description="t('review.noOpponent')" size="small" />
       </section>
-      <section>
-        <h2>{{ t('review.events') }}</h2>
-        <NEmpty v-if="!segments.length" :description="t('review.unavailable')" size="small" />
-        <NCollapse v-else>
-          <NCollapseItem
-            v-for="segment in visibleSegments"
-            :key="segment.id"
-            :name="segment.id"
-            :title="`${clock(segment.start)} – ${clock(segment.end)}`"
+      <section class="economy-section">
+        <h2>{{ t('review.economyCurve') }}</h2>
+        <ReviewPassage
+          v-if="narrative?.economy"
+          :passage="narrative.economy"
+          class="chart-analysis"
+        />
+        <NEmpty v-if="goldPoints.length < 2" :description="t('review.unavailable')" size="small" />
+        <template v-else>
+          <EconomyChart v-model="selectedTime" :points="goldPoints" :events="timelineEvents" />
+          <div class="timeline-events">
+            <h3>{{ t('review.charts.nearbyEvents') }}</h3>
+            <p v-if="!nearbyEvents(selectedTime).length">{{ t('review.noNearbyEvents') }}</p>
+            <div v-for="event in nearbyEvents(selectedTime)" :key="event.id" class="event-row">
+              <span>{{ clock(event.timestamp) }}</span
+              ><span
+                >{{ eventName(event) }} · {{ eventPlayer(event.killerId)
+                }}<template v-if="event.victimId">
+                  → {{ eventPlayer(event.victimId) }}</template
+                ></span
+              >
+            </div>
+          </div>
+          <NCollapse v-if="objectiveEvents.length" class="detail-collapse"
+            ><NCollapseItem name="objectives" :title="t('review.charts.allObjectives')"
+              ><div class="objective-list">
+                <NButton
+                  v-for="event in objectiveEvents"
+                  :key="event.id"
+                  size="small"
+                  secondary
+                  @click="selectedTime = event.timestamp"
+                  >{{ clock(event.timestamp) }} · {{ eventName(event) }}</NButton
+                >
+              </div></NCollapseItem
+            ></NCollapse
           >
-            <p>{{ t(segment.spatial ? 'review.spatial' : 'review.temporalOnly') }}</p>
-            <NText depth="3">{{
-              t('review.replayTime', { time: clock(Math.max(0, segment.start - 15000)) })
-            }}</NText>
+        </template>
+      </section>
+      <section class="moments-section">
+        <h2>{{ t('review.narrative.moments') }}</h2>
+        <p class="section-note">{{ t('review.narrative.momentsHelp') }}</p>
+        <NEmpty
+          v-if="!narrative?.moments.length"
+          :description="t('review.narrative.noMoments')"
+          size="small"
+        />
+        <div v-for="moment in narrative?.moments" :key="moment.id" class="moment-analysis">
+          <div class="moment-time">
+            {{ clock(moment.start!)
+            }}<span v-if="moment.end !== moment.start">— {{ clock(moment.end!) }}</span>
+          </div>
+          <ReviewPassage :passage="moment">
             <div
-              v-for="event in report.dataset.events.filter((e) => segment.eventIds.includes(e.id))"
+              v-for="event in report.dataset.events.filter((e) => moment.eventIds.includes(e.id))"
               :key="event.id"
               class="event-row"
             >
               <span>{{ clock(event.timestamp) }}</span
-              ><span>{{ eventPlayer(event.killerId) }} → {{ eventPlayer(event.victimId) }}</span>
+              ><span
+                >{{ eventName(event) }} · {{ eventPlayer(event.killerId)
+                }}<template v-if="event.victimId">
+                  → {{ eventPlayer(event.victimId) }}</template
+                ></span
+              >
             </div>
-          </NCollapseItem>
-        </NCollapse>
-        <NButton v-if="segments.length > 6" text @click="showAllSegments = !showAllSegments">{{
-          t(showAllSegments ? 'review.lessSegments' : 'review.allSegments', {
-            count: segments.length
-          })
-        }}</NButton>
+          </ReviewPassage>
+        </div>
       </section>
       <section v-if="player.focus">
         <h2>{{ t('review.focus') }}</h2>
@@ -222,41 +244,8 @@
         <NAlert v-if="player.crossPatch" type="warning" :show-icon="false">{{
           t('review.crossPatch')
         }}</NAlert>
+        <ReviewPassage v-if="narrative" :passage="narrative.history" class="chart-analysis" />
         <HistoryChart :items="player.history" :metrics="comparisonMetrics" />
-      </section>
-      <section>
-        <h2>{{ t('review.economyCurve') }}</h2>
-        <NEmpty v-if="goldPoints.length < 2" :description="t('review.unavailable')" size="small" />
-        <template v-else>
-          <EconomyChart v-model="selectedTime" :points="goldPoints" :events="timelineEvents" />
-          <div class="timeline-events">
-            <h3>{{ t('review.charts.nearbyEvents') }}</h3>
-            <p v-if="!nearbyEvents(selectedTime).length">{{ t('review.noNearbyEvents') }}</p>
-            <div v-for="event in nearbyEvents(selectedTime)" :key="event.id" class="event-row">
-              <span>{{ clock(event.timestamp) }}</span
-              ><span
-                >{{ eventName(event) }} · {{ eventPlayer(event.killerId)
-                }}<template v-if="event.victimId">
-                  → {{ eventPlayer(event.victimId) }}</template
-                ></span
-              >
-            </div>
-          </div>
-          <NCollapse v-if="objectiveEvents.length" class="detail-collapse"
-            ><NCollapseItem name="objectives" :title="t('review.charts.allObjectives')"
-              ><div class="objective-list">
-                <NButton
-                  v-for="event in objectiveEvents"
-                  :key="event.id"
-                  size="small"
-                  secondary
-                  @click="selectedTime = event.timestamp"
-                  >{{ clock(event.timestamp) }} · {{ eventName(event) }}</NButton
-                >
-              </div></NCollapseItem
-            ></NCollapse
-          >
-        </template>
       </section>
       <section>
         <h2>{{ t('review.bookmarks') }}</h2>
@@ -345,6 +334,9 @@ import {
 } from 'naive-ui'
 import type { MatchReview, HistoryFilter, ReviewMetric } from '@shared/review/types'
 import { sampleReviewInterval } from '@shared/review/timeline'
+import { reviewScopeBounds } from '@shared/review/narrative'
+import type { ReviewScope } from '@shared/review/types'
+import ReviewPassage from './ReviewPassage.vue'
 import { useAppCommonStore } from '@renderer-shared/shards/app-common/store'
 import type { ReviewPlayer } from '@shared/review/types'
 import ChampionIcon from '@renderer-shared/components/widgets/ChampionIcon.vue'
@@ -359,7 +351,7 @@ const props = defineProps<{ report: MatchReview; filter: HistoryFilter; ownPuuid
 const emit = defineEmits<{ filter: [value: HistoryFilter] }>()
 const { t, i18next } = useTranslation()
 const participantId = ref(1),
-  range = ref('full')
+  range = ref<ReviewScope>('full')
 watch(
   () => props.report.dataset.key,
   () => {
@@ -385,14 +377,12 @@ const rangeOptions = computed(() => [
   { value: 'middle', label: t('review.charts.middle') },
   { value: 'late', label: t('review.charts.late') }
 ])
-const bounds = computed(() =>
-  range.value === 'early'
-    ? [0, 840000]
-    : range.value === 'middle'
-      ? [840000, 1500000]
-      : range.value === 'late'
-        ? [1500000, Infinity]
-        : [0, Infinity]
+const bounds = computed(() => reviewScopeBounds[range.value])
+const narrative = computed(() => player.value?.narratives[range.value])
+const nextStep = computed(() =>
+  range.value === 'full' && player.value?.focus
+    ? player.value.focus.suggestion
+    : narrative.value?.nextStep
 )
 const inRange = (time: number) => time >= bounds.value[0] && time < bounds.value[1]
 const selectedTime = ref(0)
@@ -401,9 +391,7 @@ const interval = computed(() =>
   sampleReviewInterval(
     props.report.dataset.frames,
     bounds.value[0],
-    selectedTime.value > bounds.value[0]
-      ? Math.min(selectedTime.value, bounds.value[1])
-      : bounds.value[1]
+    bounds.value[1] === Infinity ? Infinity : bounds.value[1] - 1
   )
 )
 const nearbyEvents = (time: number) =>
@@ -418,13 +406,6 @@ function seekBookmark(time: number | null) {
     selectedTime.value = time * 1000
   }
 }
-const segments = computed(() => props.report.segments.filter((s) => inRange(s.start)))
-const showAllSegments = ref(false)
-const visibleSegments = computed(() =>
-  showAllSegments.value
-    ? segments.value
-    : segments.value.filter((s) => s.recordedParticipants.includes(participantId.value)).slice(0, 6)
-)
 const objectiveEvents = computed(() =>
   props.report.dataset.events.filter(
     (e) => inRange(e.timestamp) && ['BUILDING_KILL', 'ELITE_MONSTER_KILL'].includes(e.type)
@@ -522,7 +503,63 @@ watch(goldPoints, (points) => {
 </script>
 
 <style scoped>
+.next-step {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--review-grid);
+  max-width: var(--report-reading-width);
+}
+.next-step > strong {
+  font-size: 13px;
+  color: var(--review-self);
+}
+.next-step p {
+  margin: 6px 0 0;
+  font-size: 14px;
+  line-height: 1.9;
+}
+.chart-analysis {
+  margin: 24px 0 30px;
+}
+.moment-analysis {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr);
+  gap: 20px;
+  padding: 26px 0;
+}
+.moment-analysis + .moment-analysis {
+  border-top: 1px solid var(--review-grid);
+}
+.moment-analysis:last-child {
+  padding-bottom: 0;
+}
+.moment-time {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--review-muted);
+  line-height: 1.5;
+}
+.moment-time span {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+}
+@media (max-width: 1100px) {
+  .moment-analysis {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .moment-time {
+    font-size: 13px;
+  }
+  .moment-time span {
+    display: inline;
+    margin-left: 4px;
+  }
+}
+
 .report {
+  --report-reading-width: 76ch;
   --review-self: #087d72;
   --review-enemy: #b54759;
   --review-objective: #947026;
@@ -531,7 +568,7 @@ watch(goldPoints, (points) => {
   --review-grid: rgb(var(--la-card-border-rgb) / 0.12);
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 24px;
   color: var(--la-color-text-primary);
   font-variant-numeric: tabular-nums;
   line-height: 1.65;
@@ -636,7 +673,7 @@ watch(goldPoints, (points) => {
   flex: 0 0 auto;
 }
 section {
-  padding: 26px 28px;
+  padding: 30px 32px;
   border: 1px solid var(--review-grid);
   border-radius: 14px;
   background: var(--review-surface);
@@ -678,26 +715,6 @@ p {
   border: none;
   border-radius: 0;
   padding: 4px 0 8px;
-}
-.highlights {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 28px;
-  margin-bottom: 10px;
-}
-.highlight {
-  min-width: 0;
-  font-size: 13px;
-}
-.highlight :deep(.n-collapse-item__header-main) {
-  font-size: 15px;
-  margin-top: 0;
-}
-.highlight .advice {
-  color: var(--review-self);
-}
-.highlight :deep(.n-text) {
-  font-size: 12px;
 }
 .matchup-heading {
   display: grid;

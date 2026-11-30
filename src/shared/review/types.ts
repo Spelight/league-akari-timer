@@ -1,6 +1,6 @@
 import type { LcuOrSgpGameDetails, LcuOrSgpGameSummary } from '../data-adapter/wrapper'
 
-export const REVIEW_ANALYSIS_VERSION = 1
+export const REVIEW_ANALYSIS_VERSION = 2
 export const REVIEW_ADAPTER_VERSION = 1
 export const REVIEW_NAMESPACE = 'review-main'
 export type ReviewRole = 'TOP' | 'JUNGLE' | 'MIDDLE' | 'BOTTOM' | 'UTILITY'
@@ -149,6 +149,27 @@ export interface PlayerReview {
   crossPatch: boolean
   focus: FocusRecommendation | null
   dimensions: { id: ReviewDimension; available: boolean; findings: ReviewFinding[] }[]
+  narratives: Record<ReviewScope, ReviewNarrative>
+}
+export type ReviewScope = 'full' | 'early' | 'middle' | 'late'
+export interface ReviewParagraph {
+  id: string
+  title: string
+  paragraphs: string[]
+  suggestion: string | null
+  evidence: { label: string; value: string }[]
+  eventIds: string[]
+  start: number | null
+  end: number | null
+  limitation: string | null
+}
+export interface ReviewNarrative {
+  overview: ReviewParagraph
+  matchup: ReviewParagraph | null
+  economy: ReviewParagraph | null
+  moments: ReviewParagraph[]
+  history: ReviewParagraph
+  nextStep: string | null
 }
 export interface MatchReview {
   dataset: ReviewDataset

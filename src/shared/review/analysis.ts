@@ -12,6 +12,8 @@ import {
   type ReviewPlayer,
   type ReviewSegment
 } from './types'
+import { writeReviewNarrative } from './narrative'
+import type { PlayerReview, ReviewScope } from './types'
 
 export const metricDefinitions: Record<
   ReviewMetric,
@@ -295,6 +297,10 @@ export function analyzeReview(
         threshold = Math.max(def.minimum, spread / 2)
       if (Math.abs(delta) < threshold) continue
       const favorable = def.direction === 'increase' ? delta > 0 : delta < 0
+      const formatted = (number: number) =>
+        ['killParticipation', 'damageShare'].includes(comparison.metric)
+          ? `${round(number * 100)}%`
+          : String(round(number))
       add({
         dimension: def.dimension,
         kind: favorable ? 'strength' : 'attention',
@@ -303,8 +309,8 @@ export function analyzeReview(
           `${name}: ${favorable ? 'positive comparison' : 'review opportunity'}`
         ),
         description: text(
-          `本局 ${round(value)}，可比历史中位数 ${round(comparison.median)}，有效样本 ${comparison.count} 场。`,
-          `This match: ${round(value)}; comparable median: ${round(comparison.median)} (${comparison.count} matches).`
+          `${name}本局为 ${formatted(value)}，可比历史中位数 ${formatted(comparison.median)}，有效样本 ${comparison.count} 场。`,
+          `${name} this match: ${formatted(value)}; comparable median: ${formatted(comparison.median)} (${comparison.count} matches).`
         ),
         suggestion: favorable ? null : advice(comparison.metric, player, zh),
         evidence: [
@@ -453,7 +459,7 @@ export function analyzeReview(
         if (!nearby.length) continue
         add({
           dimension: 'objectives',
-          kind: 'attention',
+          kind: 'context',
           title: text('阵亡后附近时间出现资源事件', 'Objective event shortly after a death'),
           description: text(
             '阵亡后 60 秒内记录到地图资源或建筑事件；可结合录像检查当时局势。',
@@ -597,7 +603,7 @@ export function analyzeReview(
       (f) => f.suggestion && !selected.some((item) => item.title === f.title)
     )
     if (next) selected.push(next)
-    return {
+    const report = {
       player,
       opponent,
       findings,
@@ -611,6 +617,15 @@ export function analyzeReview(
         available: findings.some((f) => f.dimension === id),
         findings: findings.filter((f) => f.dimension === id)
       }))
+    }
+    return {
+      ...report,
+      narratives: Object.fromEntries(
+        (['full', 'early', 'middle', 'late'] as ReviewScope[]).map((scope) => [
+          scope,
+          writeReviewNarrative(dataset, report, segments, scope, locale)
+        ])
+      ) as PlayerReview['narratives']
     }
   })
   return {

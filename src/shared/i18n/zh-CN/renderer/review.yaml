@@ -163,3 +163,12 @@ review:
       deaths: 阵亡
       visionPerMinute: 分均视野
       controlSeconds: 控制秒数
+
+  narrative:
+    summary: 本局分析
+    suggestion: 建议
+    nextStep: 下一局，先关注这一件事
+    evidence: 查看数据依据与说明
+    moments: 值得回看的局面
+    momentsHelp: 从与所选玩家有关的记录中，按阵亡、参与和相邻资源事件选取至多三处；按发生顺序阅读。
+    noMoments: 当前时段没有足够的个人事件记录可供展开；仍可查看对位、经济与历史分析。

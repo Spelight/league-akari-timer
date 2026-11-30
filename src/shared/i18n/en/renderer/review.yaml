@@ -167,3 +167,12 @@ review:
       deaths: Deaths
       visionPerMinute: Vision/min
       controlSeconds: CC seconds
+
+  narrative:
+    summary: Match assessment
+    suggestion: Suggestion
+    nextStep: One focus for the next match
+    evidence: View evidence and limitations
+    moments: Situations worth revisiting
+    momentsHelp: Up to three moments involving this player, prioritized by deaths, participation and nearby objectives, shown chronologically.
+    noMoments: No personal event records to expand in this phase. Matchup, economy and history remain available.

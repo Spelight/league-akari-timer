@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-30T00:00:00+08:00",
+  "generatedAt": "2026-11-30T09:41:45.562Z",
   "title": "Design System: League Akari Review",
   "extensions": {
     "colorMeta": {
@@ -88,23 +88,76 @@
           "oklch(95% 0.08 85)"
         ]
       },
-      "surface": { "role": "neutral", "displayName": "继承应用主题的表面" },
-      "text": { "role": "neutral", "displayName": "继承应用主题的正文" },
-      "muted": { "role": "neutral", "displayName": "主题派生的次级文字" },
-      "grid": { "role": "neutral", "displayName": "主题派生的轻网格" }
+      "surface": {
+        "role": "neutral",
+        "displayName": "继承应用主题的表面"
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "继承应用主题的正文"
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "主题派生的次级文字"
+      },
+      "grid": {
+        "role": "neutral",
+        "displayName": "主题派生的轻网格"
+      }
     },
     "typographyMeta": {
-      "readout": { "displayName": "关键读数", "purpose": "KDA 与带符号团队经济差；字体继承应用。" },
-      "metric-value": { "displayName": "原始指标", "purpose": "对位双方与历史本局的真实数值。" }
+      "readout": {
+        "displayName": "关键读数",
+        "purpose": "KDA 与带符号团队经济差；字体继承应用。"
+      },
+      "metric-value": {
+        "displayName": "原始指标",
+        "purpose": "对位双方与历史本局的真实数值。"
+      },
+      "passage-title": {
+        "displayName": "分析标题",
+        "purpose": "摘要、对位、经济、重点局面和历史叙述的标题。"
+      },
+      "narrative-body": {
+        "displayName": "分析正文",
+        "purpose": "默认展示的连续叙述，数字用正文色强调，阅读宽度为 76ch。"
+      },
+      "narrative-advice": {
+        "displayName": "段落建议",
+        "purpose": "直接可见的建议正文，与事实和折叠依据分开。"
+      },
+      "next-step": {
+        "displayName": "下一步",
+        "purpose": "摘要之后的明确行动建议，随整局或阶段范围取值。"
+      }
     },
     "shadows": [],
     "motion": [],
     "breakpoints": [
-      { "name": "history-two-columns", "value": "1050px" },
-      { "name": "comparison-stack", "value": "1000px" },
-      { "name": "compact-report", "value": "760px" },
-      { "name": "economy-captions-stack", "value": "700px" },
-      { "name": "history-single-column", "value": "650px" }
+      {
+        "name": "moments-single-column",
+        "value": "1100px"
+      },
+      {
+        "name": "history-two-columns",
+        "value": "1050px"
+      },
+      {
+        "name": "comparison-stack",
+        "value": "1000px"
+      },
+      {
+        "name": "compact-report",
+        "value": "760px"
+      },
+      {
+        "name": "economy-captions-stack",
+        "value": "700px"
+      },
+      {
+        "name": "history-single-column",
+        "value": "650px"
+      }
     ]
   },
   "components": [
@@ -113,16 +166,31 @@
       "kind": "card",
       "refersTo": "report-section",
       "description": "复盘自有的阅读表面；使用主题色和轻边框，不新增投影。",
-      "html": "<section class=\"ds-section\"><h2>历史表现</h2><p>当前值、中位数与中间一半样本。</p></section>",
-      "css": ".ds-section{padding:26px 28px;border:1px solid var(--review-grid,rgb(var(--la-card-border-rgb,22 26 33)/.12));border-radius:14px;background:var(--la-card-surface-95,rgba(247,248,250,.95));color:var(--la-color-text-primary,rgba(0,0,0,.86));font-family:inherit}.ds-section h2{font-size:18px;font-weight:600;line-height:1.4;margin:0 0 20px}.ds-section p{margin:8px 0;line-height:1.75;max-width:75ch}"
+      "html": "<section class=\"ds-section\"><h2>历史表现</h2><p>整局历史分析与对应分布图。</p></section>",
+      "css": ".ds-section{padding:30px 32px;border:1px solid var(--review-grid,rgb(var(--la-card-border-rgb,22 26 33)/.12));border-radius:14px;background:var(--la-card-surface-95,rgba(247,248,250,.95));color:var(--la-color-text-primary,rgba(0,0,0,.86));font-family:inherit}.ds-section h2{font-size:18px;font-weight:600;line-height:1.4;margin:0 0 20px}.ds-section p{margin:8px 0;line-height:1.75;max-width:75ch}"
     },
     {
-      "name": "概览容器",
+      "name": "连续摘要",
       "kind": "custom",
       "refersTo": "report-summary",
-      "description": "概览保持透明；真实使用时由 NTag 与 NCollapse 承载类型、标题和证据。",
-      "html": "<section class=\"ds-summary\"><h2>本局概览</h2><p>展开结论查看已有证据。</p></section>",
-      "css": ".ds-summary{padding:4px 0 8px;background:transparent;border:none;border-radius:0;color:var(--la-color-text-primary,rgba(0,0,0,.86));font-family:inherit}.ds-summary h2{font-size:18px;font-weight:600;line-height:1.4;margin:0 0 20px}.ds-summary p{font-size:13px;line-height:1.75;margin:8px 0}"
+      "description": "透明单列摘要；分析正文默认可读，下一步建议直接展示。预览文案仅标示内容位置。",
+      "html": "<section class=\"ds-summary\"><h2>本局分析</h2><article><h3>分析标题</h3><p>当前范围的分析正文。</p><p>与记录数据对应的后续说明。</p></article><div class=\"ds-next\"><strong>下一步</strong><p>当前范围的下一步建议。</p></div></section>",
+      "css": ".ds-summary{padding:4px 0 8px;background:transparent;border:none;border-radius:0;color:var(--la-color-text-primary,rgba(0,0,0,.86));font-family:inherit;font-variant-numeric:tabular-nums}.ds-summary h2{font-size:18px;font-weight:600;line-height:1.4;margin:0 0 20px}.ds-summary h3{font-size:19px;font-weight:600;line-height:1.5;margin:0 0 16px;text-wrap:pretty}.ds-summary article p{font-size:14px;line-height:1.95;margin:10px 0;max-width:76ch;color:var(--review-muted,color-mix(in srgb,var(--la-color-text-primary,rgba(0,0,0,.86)) 72%,var(--la-card-surface-95,rgba(247,248,250,.95))));overflow-wrap:anywhere}.ds-next{margin-top:22px;padding-top:18px;border-top:1px solid var(--review-grid,rgb(var(--la-card-border-rgb,22 26 33)/.12));max-width:76ch}.ds-next>strong{font-size:13px;color:var(--review-self,#087d72)}.ds-next p{margin:6px 0 0;font-size:14px;line-height:1.9;max-width:75ch}"
+    },
+    {
+      "name": "分析段落与建议",
+      "kind": "custom",
+      "refersTo": "narrative-advice",
+      "description": "ReviewPassage 的开放正文与建议样式；Naive UI 折叠依据沿用应用控件，预览文案仅标示内容位置。",
+      "html": "<article class=\"ds-passage\"><h3>分析标题</h3><p class=\"ds-prose\">对应图表的分析正文与记录数据解释。</p><p class=\"ds-advice\"><strong>建议</strong>当前分析对应的建议内容。</p></article>",
+      "css": ".ds-passage{min-width:0;font-family:inherit;color:var(--la-color-text-primary,rgba(0,0,0,.86));font-variant-numeric:tabular-nums}.ds-passage h3{margin:0 0 16px;font-size:19px;font-weight:600;line-height:1.5;text-wrap:pretty}.ds-prose{margin:10px 0;max-width:76ch;font-size:14px;line-height:1.95;color:var(--review-muted,color-mix(in srgb,var(--la-color-text-primary,rgba(0,0,0,.86)) 72%,var(--la-card-surface-95,rgba(247,248,250,.95))));overflow-wrap:anywhere}.ds-prose strong{color:var(--la-color-text-primary,rgba(0,0,0,.86));font-weight:600}.ds-advice{margin:18px 0 0;padding:14px 18px;background:color-mix(in srgb,var(--review-self,#087d72) 7%,transparent);border-radius:8px;font-size:13px;line-height:1.85}.ds-advice strong{color:var(--review-self,#087d72);display:block;font-size:12px;margin-bottom:4px}"
+    },
+    {
+      "name": "重点局面",
+      "kind": "custom",
+      "description": "时间栏加开放分析；窄窗把时刻放在分析上方。真实事件与局限位于 ReviewPassage 的折叠依据中。",
+      "html": "<div class=\"ds-moment\"><div class=\"ds-moment-time\">起始时刻<span>— 结束时刻</span></div><article class=\"ds-moment-body\"><h3>局面分析标题</h3><p>重点局面的分析与个人参与说明。</p></article></div>",
+      "css": ".ds-moment{display:grid;grid-template-columns:78px minmax(0,1fr);gap:20px;padding:26px 0;color:var(--la-color-text-primary,rgba(0,0,0,.86));font-family:inherit;font-variant-numeric:tabular-nums}.ds-moment+.ds-moment{border-top:1px solid var(--review-grid,rgb(var(--la-card-border-rgb,22 26 33)/.12))}.ds-moment:last-child{padding-bottom:0}.ds-moment-time{font-size:18px;font-weight:600;color:var(--review-muted,var(--la-color-text-primary,rgba(0,0,0,.86)));line-height:1.5}.ds-moment-time span{display:block;font-size:12px;font-weight:400}.ds-moment-body{min-width:0}.ds-moment-body h3{margin:0 0 16px;font-size:19px;font-weight:600;line-height:1.5;text-wrap:pretty}.ds-moment-body p{margin:10px 0;max-width:76ch;font-size:14px;line-height:1.95;color:var(--review-muted,var(--la-color-text-primary,rgba(0,0,0,.86)));overflow-wrap:anywhere}@media(max-width:1100px){.ds-moment{grid-template-columns:1fr;gap:8px}.ds-moment-time{font-size:13px}.ds-moment-time span{display:inline;margin-left:4px}}"
     },
     {
       "name": "双方图形标识",
@@ -148,11 +216,11 @@
   ],
   "narrative": {
     "northStar": "可核对的赛后阅读页",
-    "overview": "本说明仅约束复盘目录的现有界面。视觉权威来自应用主题、Naive UI 与 ChampionIcon；复盘图表增加局部语义色，不另建全应用品牌或字体。源实现为 `ReviewCenter.vue`、`ReviewReport.vue`、`charts/*.vue` 与 `charts/model.ts`，产品边界见同目录 `PRODUCT.md`。\n\n页面采用克制的桌面阅读密度：玩家、结果与 KDA 建立上下文，紧凑概览呈现已有结论，展开内容承载证据，后续分区支持对位比较、历史比较与录像时间定位。图形始终伴随数值、标签或说明，保留资料不足的可见状态。",
+    "overview": "本说明仅约束复盘目录的现有界面。视觉权威来自应用主题、Naive UI 与 ChampionIcon；复盘增加局部图表语义色与阅读排版，不另建全应用品牌或字体。源实现为 `ReviewCenter.vue`、`ReviewReport.vue`、`ReviewPassage.vue`、`charts/*.vue` 与 `charts/model.ts`，产品边界见同目录 `PRODUCT.md`。\n\n页面以连续分析为阅读主体：玩家、结果与 KDA 建立上下文，多段摘要与下一步建议直接可读；对位、团队经济和历史的文字解释紧邻对应图表，重点局面先给出说明与建议。原始指标、事件和局限提供可展开的核对依据，资料不足有明确状态。正文解释记录数据，不用逐条事件代替分析。",
     "keyCharacteristics": [
       "继承应用的浅色、深色与具体主题，使用已有控件和英雄头像。",
       "青绿与珊瑚红标识双方，并以文字、实线和虚线补充区分。",
-      "概览简短，证据与次要明细按需展开。",
+      "连续叙述默认可读，建议直接呈现，证据与次要明细按需展开。",
       "展示原始指标、历史分布和真实采样时间。"
     ],
     "rules": [
@@ -160,6 +228,11 @@
         "name": "双重识别",
         "body": "双方不能仅靠颜色区分。雷达保留己方实线、对方虚线，比较栏保留左右归属及文字标签，经济图保留正负号和零线。",
         "section": "colors"
+      },
+      {
+        "name": "先读分析",
+        "body": "主要判断、对应数据解释和建议直接呈现，依据可以展开核对。重点局面先读叙述，不以默认展开的击杀流水账替代说明。",
+        "section": "components"
       },
       {
         "name": "分布不冒充轨迹",
@@ -170,14 +243,15 @@
     "dos": [
       "**Do** 复用应用主题、Naive UI 控件和 ChampionIcon，并同时检查浅色与深色。",
       "**Do** 保留双方身份、原始值、单位、有效样本数及真实采样时间。",
-      "**Do** 以可展开证据支持紧凑概览，让辅助细节有稳定入口。",
+      "**Do** 默认展示连续分析和直接建议，让图表紧邻对应叙述，证据有稳定的展开入口。",
       "**Do** 在 1024px 和 1440px 桌面窗口检查文字、控件换行与图表可读性。"
     ],
     "donts": [
       "**Don't** 从雷达面积或原始指标生成总分、能力评级或 AI 推断。",
       "**Don't** 将缺失值画成零，把分布画成逐场趋势，或把选中时间写成采样时间。",
       "**Don't** 仅靠颜色表达双方、正负、历史本局/中位数或事件类型。",
-      "**Don't** 为此次图表增强重做全应用品牌、字体、导航或控件体系。"
+      "**Don't** 把分析正文折叠成标题列表，用逐条事件替代解释，或把整局建议直接套到阶段范围。",
+      "**Don't** 为复盘报告重做全应用品牌、字体、导航或控件体系。"
     ]
   }
 }
