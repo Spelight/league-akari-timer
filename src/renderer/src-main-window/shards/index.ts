@@ -22,6 +22,7 @@ import { OngoingGameRenderer } from '@renderer-shared/shards/ongoing-game'
 import { PiniaMobxUtilsRenderer } from '@renderer-shared/shards/pinia-mobx-utils'
 import { RendererDebugRenderer } from '@renderer-shared/shards/renderer-debug'
 import { RespawnTimerRenderer } from '@renderer-shared/shards/respawn-timer'
+import { ReviewRenderer } from '@renderer-shared/shards/review'
 import { RiotClientRenderer } from '@renderer-shared/shards/riot-client'
 import { SavedPlayerRenderer } from '@renderer-shared/shards/saved-player'
 import { SelfUpdateRenderer } from '@renderer-shared/shards/self-update'
@@ -65,6 +66,7 @@ manager.use(OngoingGameRenderer)
 manager.use(PiniaMobxUtilsRenderer)
 manager.use(RendererDebugRenderer)
 manager.use(RespawnTimerRenderer)
+manager.use(ReviewRenderer)
 manager.use(RiotClientRenderer)
 manager.use(SavedPlayerRenderer)
 manager.use(SelfHostedLcuDataRenderer)

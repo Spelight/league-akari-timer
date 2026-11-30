@@ -1,4 +1,4 @@
-import type { TimerReportKind } from '@shared/cd-timer'
+import type { TimerReportKind, TimerRow } from '@shared/cd-timer'
 
 import { BaseAkariWindowRenderer } from './base-akari-window'
 import {
@@ -178,6 +178,23 @@ export class AkariCdTimerWindow extends BaseAkariWindowRenderer<
 
   setReportKinds(value: TimerReportKind[]) {
     return this._context.setting.set(MAIN_SHARD_NAMESPACE_CD_TIMER_WINDOW, 'reportKinds', value)
+  }
+  toggleTimer(row: TimerRow, slot: 'd' | 'f') {
+    return this._context.ipc.call(MAIN_SHARD_NAMESPACE_CD_TIMER_WINDOW, 'toggleTimer', row, slot)
+  }
+  adjustTimer(id: string, delta: number) {
+    return this._context.ipc.call(MAIN_SHARD_NAMESPACE_CD_TIMER_WINDOW, 'adjustTimer', id, delta)
+  }
+  updateTimerLabels(rows: TimerRow[]) {
+    return this._context.ipc.call(MAIN_SHARD_NAMESPACE_CD_TIMER_WINDOW, 'updateTimerLabels', rows)
+  }
+  onTimerReminder(fn: (reminders: import('@shared/cd-timer/reminders').TimerReminder[]) => void) {
+    return this._context.ipc.onEventVue(MAIN_SHARD_NAMESPACE_CD_TIMER_WINDOW, 'timer-reminder', fn)
+  }
+  setReminder<
+    K extends 'remindersEnabled' | 'reminderSound' | 'reminderLeadSeconds' | 'reminderScope'
+  >(key: K, value: ReturnType<typeof useCdTimerWindowStore>['settings'][K]) {
+    return this._context.setting.set(MAIN_SHARD_NAMESPACE_CD_TIMER_WINDOW, key, value)
   }
 
   setReverseAdjustmentDirection(value: boolean) {

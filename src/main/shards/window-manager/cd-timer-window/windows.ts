@@ -1,15 +1,15 @@
 import { NATIVE_SUPPORT, nativeInput } from '@main/native'
 import { GameClientMain } from '@main/shards/game-client'
 import { AkariIpcError } from '@main/shards/ipc'
+import { keyboardChatCoordinator } from '@main/utils/keyboard-chat'
 import icon from '@resources/LA_ICON.ico?asset&asarUnpack'
-import { sleep } from '@shared/utils/sleep'
 import { compareShallow, computed } from 'mobx'
 import { z } from 'zod'
 
 import { BaseAkariWindow } from '../base-akari-window'
 import type { WindowManagerMainContext } from '../context'
-import { TimerLiveDataLoader } from './live-data-loader'
 import { CdTimerWindowSettings, CdTimerWindowState } from './state'
+import { CdTimerController } from './timer-controller'
 
 export class AkariCdTimerWindow extends BaseAkariWindow<CdTimerWindowState, CdTimerWindowSettings> {
   static readonly NAMESPACE_SUFFIX = 'cd-timer-window'
@@ -25,8 +25,7 @@ export class AkariCdTimerWindow extends BaseAkariWindow<CdTimerWindowState, CdTi
   static readonly INPUT_DELAY = 65
 
   public shortcutTargetId: string
-
-  private readonly _liveDataLoader: TimerLiveDataLoader
+  private readonly _timers: CdTimerController
 
   private _applyOverlayWindowBehavior() {
     if (!this._window || this._window.isDestroyed()) {
@@ -66,6 +65,13 @@ export class AkariCdTimerWindow extends BaseAkariWindow<CdTimerWindowState, CdTi
         },
         showShortcut: { default: settings.showShortcut, schema: z.string().nullable() },
         timerType: { default: settings.timerType, schema: z.enum(['countdown', 'countup']) },
+        remindersEnabled: { default: settings.remindersEnabled, schema: z.boolean() },
+        reminderSound: { default: settings.reminderSound, schema: z.boolean() },
+        reminderLeadSeconds: {
+          default: settings.reminderLeadSeconds,
+          schema: z.number().int().min(1).max(60)
+        },
+        reminderScope: { default: settings.reminderScope, schema: z.enum(['flash', 'summoner']) },
         reportKinds: {
           default: settings.reportKinds,
           schema: z.preprocess(
@@ -105,9 +111,7 @@ export class AkariCdTimerWindow extends BaseAkariWindow<CdTimerWindowState, CdTi
     })
 
     this.shortcutTargetId = `${this._namespace}/show`
-    this._liveDataLoader = new TimerLiveDataLoader(this._gameClient.api, (data) => {
-      this.state.setLiveData(data)
-    })
+    this._timers = new CdTimerController(_context, this._namespace, state, settings)
   }
 
   private _watchCdTimerWindow() {
@@ -216,57 +220,33 @@ export class AkariCdTimerWindow extends BaseAkariWindow<CdTimerWindowState, CdTi
     )
 
     this._mobxUtils.reaction(
-      () => shouldUseCdTimer.get(),
-      (should) => {
-        if (should) {
-          this._liveDataLoader.start()
-        } else {
-          this._liveDataLoader.stop()
-        }
-      },
+      () => this._gameClient.liveData,
+      (data) => this.state.setLiveData(data),
       { fireImmediately: true }
     )
   }
 
   private _registerIpcHandlers() {
-    let isSending = false
     this._ipc.onCall(this._namespace, 'sendInGame', async (_, text: string) => {
       if (!NATIVE_SUPPORT.nativeInput.available) {
         throw new AkariIpcError('native input not supported', 'NativeInputNotSupported')
       }
-
-      if (isSending) {
-        throw new AkariIpcError('cd-timer is sending', 'AlreadySending')
-      }
-
       const trimmed = typeof text === 'string' ? text.trim() : ''
       if (!trimmed) return
-
-      isSending = true
-      try {
-        if (!(await GameClientMain.isGameClientForeground())) {
-          throw new AkariIpcError('game client is not foreground', 'GameClientNotForeground')
-        }
-        await nativeInput.instance.sendKey(AkariCdTimerWindow.ENTER_KEY_CODE, true)
-        await sleep(AkariCdTimerWindow.ENTER_KEY_INTERNAL_DELAY)
-        await nativeInput.instance.sendKey(AkariCdTimerWindow.ENTER_KEY_CODE, false)
-        await sleep(AkariCdTimerWindow.INPUT_DELAY)
-        await nativeInput.instance.sendString(trimmed)
-        await sleep(AkariCdTimerWindow.INPUT_DELAY)
-        await nativeInput.instance.sendKey(AkariCdTimerWindow.ENTER_KEY_CODE, true)
-        await sleep(AkariCdTimerWindow.ENTER_KEY_INTERNAL_DELAY)
-        await nativeInput.instance.sendKey(AkariCdTimerWindow.ENTER_KEY_CODE, false)
-      } catch (error) {
-        this._logger.warn('sendInGame failed', error)
-        throw error
-      } finally {
-        isSending = false
-      }
+      const result = await keyboardChatCoordinator.send({
+        lines: [trimmed],
+        interval: AkariCdTimerWindow.INPUT_DELAY,
+        isForeground: () => GameClientMain.isGameClientForeground(),
+        input: nativeInput.instance
+      })
+      if (result === 'busy') throw new AkariIpcError('chat is sending', 'AlreadySending')
+      if (result !== 'sent')
+        throw new AkariIpcError('game client is not foreground', 'GameClientNotForeground')
     })
   }
 
   override async onDispose() {
-    this._liveDataLoader.stop()
+    this._timers.dispose()
     await super.onDispose()
   }
 
@@ -279,6 +259,7 @@ export class AkariCdTimerWindow extends BaseAkariWindow<CdTimerWindowState, CdTi
     }
 
     this._registerIpcHandlers()
+    this._timers.start()
     this._watchCdTimerWindow()
   }
 
@@ -293,12 +274,16 @@ export class AkariCdTimerWindow extends BaseAkariWindow<CdTimerWindowState, CdTi
   }
 
   protected override getStatePropKeys() {
-    return ['supportedGameModes', 'gameTime', 'liveData'] as const
+    return ['supportedGameModes', 'gameTime', 'liveData', 'timers'] as const
   }
 
   protected override getSettingPropKeys() {
     return [
       'enabled',
+      'remindersEnabled',
+      'reminderSound',
+      'reminderLeadSeconds',
+      'reminderScope',
       'showShortcut',
       'timerType',
       'reverseAdjustmentDirection',

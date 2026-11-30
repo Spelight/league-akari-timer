@@ -6,6 +6,8 @@ import { shouldRunSelfUpdateLifecycle } from './platform'
 import { SelfUpdateSettings, SelfUpdateState } from './state'
 import { SelfUpdateController } from './update-controller'
 
+vi.mock('electron', () => ({ app: { getVersion: () => '1.5.0' } }))
+
 vi.mock('./platform', () => ({
   shouldRunSelfUpdateLifecycle: vi.fn(() => true)
 }))
@@ -43,7 +45,20 @@ function createContext(updateLatestRelease = vi.fn().mockResolvedValue(undefined
     ipc: {},
     mobxUtils: { reaction: vi.fn() },
     akariApi: { updateLatestRelease },
-    httpClient: { defaults: {} }
+    httpClient: {
+      defaults: {},
+      get: vi.fn(async () => ({
+        data: [
+          {
+            tag_name: 'v1.6.0',
+            draft: false,
+            published_at: releaseInfo.publishedAt,
+            body: releaseInfo.description,
+            assets: []
+          }
+        ]
+      }))
+    }
   } as unknown as SelfUpdateMainContext
 }
 
@@ -59,9 +74,16 @@ describe('SelfUpdateController', () => {
     const checking = controller.checkLatestRelease()
 
     expect(context.state.isCheckingUpdates).toBe(true)
-    await expect(checking).resolves.toBe(releaseInfo)
-    expect(context.akariApi.updateLatestRelease).toHaveBeenCalledTimes(1)
-    expect(context.akariApi.updateLatestRelease).toHaveBeenCalledWith('zh-CN')
+    await expect(checking).resolves.toMatchObject({
+      version: '1.6.0',
+      isNew: true,
+      isUpdateSupported: false
+    })
+    expect(context.akariApi.updateLatestRelease).not.toHaveBeenCalled()
+    expect(context.httpClient.get).toHaveBeenCalledWith(
+      'https://api.github.com/repos/Spelight/league-akari-timer/releases',
+      expect.objectContaining({ timeout: 15000 })
+    )
     expect(context.state.isCheckingUpdates).toBe(false)
 
     controller.dispose()

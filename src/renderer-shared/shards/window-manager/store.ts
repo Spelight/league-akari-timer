@@ -1,4 +1,4 @@
-import type { TimerLiveData, TimerReportKind } from '@shared/cd-timer'
+import type { SpellTimer, TimerLiveData, TimerReportKind } from '@shared/cd-timer'
 import type {
   BackgroundMaterialSetting,
   DownloadTask,
@@ -124,6 +124,10 @@ export const useCdTimerWindowStore = defineStore(
       showShortcut: null as string | null,
       timerType: 'countdown' as 'countdown' | 'countup',
       reportKinds: ['flash'] as TimerReportKind[],
+      remindersEnabled: true,
+      reminderSound: false,
+      reminderLeadSeconds: 15,
+      reminderScope: 'flash' as 'flash' | 'summoner',
       reverseAdjustmentDirection: false
     })
 
@@ -136,12 +140,14 @@ export const useCdTimerWindowStore = defineStore(
     >([])
     const gameTime = ref<number | null>(null)
     const liveData = shallowRef<TimerLiveData | null>(null)
+    const timers = shallowRef<Record<string, SpellTimer>>({})
 
     return {
       settings,
       supportedGameModes,
       gameTime,
       liveData,
+      timers,
       ...basicWindowState
     }
   }

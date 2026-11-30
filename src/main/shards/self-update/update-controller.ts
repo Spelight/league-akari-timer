@@ -1,6 +1,7 @@
 import { IntervalTask } from '@main/utils/timer'
-import type { AkariApiLanguage } from '@shared/shards/akari-api'
 import type { SelfUpdateReleaseInfo } from '@shared/shards/self-update'
+import { app } from 'electron'
+import { runInAction } from 'mobx'
 import { compareShallow } from 'mobx'
 
 import {
@@ -8,6 +9,7 @@ import {
   type SelfUpdateMainContext,
   UPDATE_CHECK_INTERVAL
 } from './context'
+import { FORK_RELEASES_API, type GithubRelease, resolveForkRelease } from './fork-release'
 import { shouldRunSelfUpdateLifecycle } from './platform'
 import type { SelfUpdateExecutor } from './update-executor'
 
@@ -57,9 +59,16 @@ export class SelfUpdateController {
     this._releaseCheckTask.cancel()
     this._context.state.setCheckingUpdates(true)
 
-    const releaseCheckPromise = this._context.akariApi
-      .updateLatestRelease(this._context.appCommon.settings.locale as AkariApiLanguage)
-      .then(() => this._context.state.releaseInfo)
+    const releaseCheckPromise = this._context.httpClient
+      .get<GithubRelease[]>(FORK_RELEASES_API, { params: { per_page: 30 }, timeout: 15000 })
+      .then(({ data }) => {
+        const release = resolveForkRelease(data, app.getVersion())
+        if (!this._isDisposed)
+          runInAction(() => {
+            this._context.state.forkRelease = release
+          })
+        return release
+      })
       .finally(() => {
         if (this._releaseCheckPromise !== releaseCheckPromise) {
           return

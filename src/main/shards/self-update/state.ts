@@ -17,7 +17,7 @@ export class SelfUpdateSettings {
   /**
    * 是否自动下载更新
    */
-  autoDownloadUpdates: boolean = true
+  autoDownloadUpdates: boolean = false
 
   /**
    * 忽略的版本号
@@ -46,9 +46,10 @@ export class SelfUpdateState {
   isCheckingUpdates = false
   updateProgressInfo: UpdateProgressInfo | null = null
   lastUpdateSucceeded: boolean | null = null
+  forkRelease: SelfUpdateReleaseInfo | null = null
 
   get releaseInfo() {
-    return this._resolveReleaseInfo()
+    return this.forkRelease ?? this._resolveReleaseInfo()
   }
 
   constructor(
@@ -60,6 +61,7 @@ export class SelfUpdateState {
       isUpdateSupportedOnCurrentPlatform: observable,
       isCheckingUpdates: observable,
       releaseInfo: computedStruct,
+      forkRelease: observableRef,
       updateProgressInfo: observableRef,
       lastUpdateSucceeded: observable,
       setCheckingUpdates: action,

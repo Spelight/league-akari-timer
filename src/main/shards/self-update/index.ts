@@ -23,7 +23,6 @@ import {
 import { SelfUpdateIpcHandlers } from './ipc-handlers'
 import { LastUpdateChecker } from './last-update-checker'
 import { shouldRunSelfUpdateLifecycle } from './platform'
-import { resolveSelfUpdateReleaseInfo } from './release-info'
 import { SelfUpdateSettings, SelfUpdateState } from './state'
 import { SelfUpdateUninstaller } from './uninstaller'
 import { SelfUpdateController } from './update-controller'
@@ -71,14 +70,7 @@ export class SelfUpdateMain implements IAkariShardInitDispose {
       }
     })
     this._logger = _loggerFactory.create(SelfUpdateMain.id)
-    this.state = new SelfUpdateState(
-      () =>
-        resolveSelfUpdateReleaseInfo(this._akariApi.state.latestRelease, app.getVersion(), {
-          platform: process.platform,
-          arch: process.arch
-        }),
-      shouldRunSelfUpdateLifecycle()
-    )
+    this.state = new SelfUpdateState(() => null, shouldRunSelfUpdateLifecycle())
     this._settingService = _settingFactory.register(
       SelfUpdateMain.id,
       {

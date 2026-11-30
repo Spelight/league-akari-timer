@@ -10,6 +10,7 @@ import ongoingGameEn from '@shared/i18n/en/renderer/ongoing-game.yaml'
 import opggEn from '@shared/i18n/en/renderer/opgg.yaml'
 import playerEn from '@shared/i18n/en/renderer/player.yaml'
 import rankedEn from '@shared/i18n/en/renderer/ranked.yaml'
+import reviewEn from '@shared/i18n/en/renderer/review.yaml'
 import settingsEn from '@shared/i18n/en/renderer/settings.yaml'
 import shellEn from '@shared/i18n/en/renderer/shell.yaml'
 import toolkitEn from '@shared/i18n/en/renderer/toolkit.yaml'
@@ -25,6 +26,7 @@ import ongoingGameZhCN from '@shared/i18n/zh-CN/renderer/ongoing-game.yaml'
 import opggZhCN from '@shared/i18n/zh-CN/renderer/opgg.yaml'
 import playerZhCN from '@shared/i18n/zh-CN/renderer/player.yaml'
 import rankedZhCN from '@shared/i18n/zh-CN/renderer/ranked.yaml'
+import reviewZhCN from '@shared/i18n/zh-CN/renderer/review.yaml'
 import settingsZhCN from '@shared/i18n/zh-CN/renderer/settings.yaml'
 import shellZhCN from '@shared/i18n/zh-CN/renderer/shell.yaml'
 import toolkitZhCN from '@shared/i18n/zh-CN/renderer/toolkit.yaml'
@@ -47,6 +49,7 @@ function mergeRendererResources(...resources: Record<string, unknown>[]) {
 }
 
 const rendererEn = mergeRendererResources(
+  reviewEn,
   shellEn,
   settingsEn,
   automationEn,
@@ -64,6 +67,7 @@ const rendererEn = mergeRendererResources(
 )
 
 const rendererZhCN = mergeRendererResources(
+  reviewZhCN,
   shellZhCN,
   settingsZhCN,
   automationZhCN,

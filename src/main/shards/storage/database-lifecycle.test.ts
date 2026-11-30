@@ -9,6 +9,40 @@ import { StorageDatabaseLifecycle, isDatabaseCorruptionError } from './database-
 import { StorageState } from './state'
 
 describe('StorageDatabaseLifecycle', () => {
+  it('rolls back a failed upgrade without recreating the existing database', async () => {
+    const runner = {
+      getTable: vi.fn(async () => ({})),
+      manager: { query: vi.fn(async () => [{ value: '15' }]) },
+      query: vi.fn(async (sql: string) => {
+        if (sql.includes('CREATE TABLE')) throw new Error('Disk full')
+        return []
+      }),
+      startTransaction: vi.fn(),
+      commitTransaction: vi.fn(),
+      rollbackTransaction: vi.fn(),
+      release: vi.fn()
+    }
+    const database = {
+      options: { database: 'preserved.db' },
+      initialize: vi.fn(),
+      destroy: vi.fn(),
+      query: vi.fn(),
+      createQueryRunner: () => runner
+    }
+    const context = {
+      logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
+      state: new StorageState()
+    }
+    await expect(
+      new StorageDatabaseLifecycle(context as unknown as StorageMainContext).initialize(
+        database as unknown as DataSource
+      )
+    ).rejects.toThrow('Disk full')
+    expect(database.query).toHaveBeenCalledWith('VACUUM INTO ?', expect.any(Array))
+    expect(runner.rollbackTransaction).toHaveBeenCalledOnce()
+    expect(runner.commitTransaction).not.toHaveBeenCalled()
+    expect(database.destroy).not.toHaveBeenCalled()
+  })
   describe('isDatabaseCorruptionError', () => {
     it.each([
       { code: 'SQLITE_CORRUPT', message: 'database disk image is malformed' },

@@ -1,12 +1,7 @@
 import { NATIVE_SUPPORT, nativeInput } from '@main/native'
-import { sleep } from '@shared/utils/sleep'
+import { keyboardChatCoordinator } from '@main/utils/keyboard-chat'
 
-import {
-  IN_GAME_SEND_ENTER_KEY_CODE,
-  IN_GAME_SEND_ENTER_KEY_INTERNAL_DELAY,
-  IN_GAME_SEND_MAIN_NAMESPACE,
-  type InGameSendMainContext
-} from './context'
+import { IN_GAME_SEND_MAIN_NAMESPACE, type InGameSendMainContext } from './context'
 
 type ChatPhase = 'champ-select' | 'lobby'
 type SendablePhase = ChatPhase | 'in-game'
@@ -57,12 +52,9 @@ export class InGameSendExecutor {
    * 给后续预设（preset）执行使用。
    */
   async sendLines(lines: string[]) {
-    const { isGameClientForeground, logger, ongoingGame } = this._context
+    const { ongoingGame } = this._context
 
-    if (this._currentKeyboardSendController) {
-      logger.info('Existing in-game keyboard send task in progress, cancelling')
-      this._currentKeyboardSendController.abort()
-    }
+    if (this._currentKeyboardSendController) return false
 
     const normalizedLines = normalizeInGameSendLines(lines)
     if (!normalizedLines.length) {
@@ -81,11 +73,6 @@ export class InGameSendExecutor {
 
     if (this._isChatPhase(phase)) {
       return await this._sendLinesToChat(phase, normalizedLines)
-    }
-
-    if (!(await isGameClientForeground())) {
-      logger.warn('Game client is not foreground')
-      return false
     }
 
     const controller = new AbortController()
@@ -133,46 +120,14 @@ export class InGameSendExecutor {
       return false
     }
 
-    const instance = nativeInput.instance
-
-    logger.info('Sending messages in-game', lines)
-
-    const pressEnter = async () => {
-      await instance.sendKey(IN_GAME_SEND_ENTER_KEY_CODE, true)
-      await sleep(IN_GAME_SEND_ENTER_KEY_INTERNAL_DELAY)
-      await instance.sendKey(IN_GAME_SEND_ENTER_KEY_CODE, false)
-    }
-
-    for (let index = 0; index < lines.length; index++) {
-      if (signal.aborted) {
-        return false
-      }
-
-      await pressEnter()
-
-      if (signal.aborted) {
-        return false
-      }
-
-      await sleep(IN_GAME_SEND_ENTER_KEY_INTERNAL_DELAY)
-      await instance.sendString(lines[index])
-
-      if (signal.aborted) {
-        return false
-      }
-
-      await sleep(IN_GAME_SEND_ENTER_KEY_INTERNAL_DELAY)
-      await pressEnter()
-
-      if (signal.aborted) {
-        return false
-      }
-
-      if (index !== lines.length - 1) {
-        await sleep(settings.sendInterval)
-      }
-    }
-
-    return !signal.aborted
+    return (
+      (await keyboardChatCoordinator.send({
+        lines,
+        interval: settings.sendInterval,
+        signal,
+        isForeground: this._context.isGameClientForeground,
+        input: nativeInput.instance
+      })) === 'sent'
+    )
   }
 }

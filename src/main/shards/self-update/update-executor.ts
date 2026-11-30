@@ -6,6 +6,7 @@ import { formatError } from '@shared/utils/errors'
 import { AxiosResponse } from 'axios'
 import { Notification, app } from 'electron'
 import cp from 'node:child_process'
+import { createHash } from 'node:crypto'
 import ofs from 'node:original-fs'
 import path from 'node:path'
 import { Readable, pipeline } from 'node:stream'
@@ -20,6 +21,7 @@ import {
   UPDATE_EXECUTABLE_NAME,
   UPDATE_PROGRESS_UPDATE_INTERVAL
 } from './context'
+import { isTrustedForkArtifact } from './fork-release'
 import {
   shouldApplyDownloadedUpdate,
   shouldDownloadUpdateArchive,
@@ -80,7 +82,21 @@ export class SelfUpdateExecutor {
     const job = this._createJob()
 
     try {
+      if (!isTrustedForkArtifact(artifact.downloadUrl, artifact.fileName, artifact.sha256)) {
+        throw new Error('Untrusted update source or missing SHA-256')
+      }
       const downloadPath = await this._downloadUpdate(artifact.downloadUrl, artifact.fileName, job)
+      const hash = createHash('sha256')
+      let size = 0
+      for await (const chunk of ofs.createReadStream(downloadPath)) {
+        if (this._isJobCanceled(job)) throw createUpdateCanceledError()
+        hash.update(chunk)
+        size += chunk.length
+      }
+      if (size !== artifact.size || hash.digest('hex') !== artifact.sha256!.toLowerCase()) {
+        await ofs.promises.rm(downloadPath, { force: true })
+        throw new Error('Update integrity check failed')
+      }
       await this._spawnUpdaterOnQuit(downloadPath, release.version, job)
 
       return { result: 'ok' }

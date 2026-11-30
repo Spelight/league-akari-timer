@@ -4,6 +4,7 @@ import { ALL_SGPTAG_VALUE } from '@renderer-shared/composables/useSgpTagOptions'
 import { useInstance } from '@renderer-shared/shards'
 import { LeagueClientRenderer } from '@renderer-shared/shards/league-client'
 import { LoggerRenderer } from '@renderer-shared/shards/logger'
+import { ReviewRenderer } from '@renderer-shared/shards/review'
 import { SgpRenderer } from '@renderer-shared/shards/sgp'
 import { AggregatedAnalysis, analyzeGames } from '@shared/data-adapter/analysis/player'
 import { GameRelationship, analyzeRelationship } from '@shared/data-adapter/analysis/relationship'
@@ -164,6 +165,7 @@ export function provideMatchHistory(
 
   const sgp = useInstance(SgpRenderer)
   const lc = useInstance(LeagueClientRenderer)
+  const review = useInstance(ReviewRenderer)
   const pts = usePlayerTabsStore()
   const log = useInstance(LoggerRenderer)
 
@@ -320,6 +322,14 @@ export function provideMatchHistory(
   }
 
   const loadGameDetails = async (games: LcuOrSgpGameSummary[]) => {
+    const serverId = sgpServerId.value
+    const targetPage = page.value
+    const archive = (summary: LcuOrSgpGameSummary, details?: LcuOrSgpGameDetails) => {
+      void review
+        .archive({ serverId, gameId: summary.gameId, summary, details })
+        .catch((error) => log.warn(componentName, 'Review archive failed', error))
+    }
+    games.forEach((game) => archive(game))
     const task = async (game: LcuOrSgpGameSummary) => {
       if (!page.value || page.value.detailsLoading[game.gameId]) {
         return
@@ -337,7 +347,7 @@ export function provideMatchHistory(
 
         if (game.source === 'sgp') {
           const { data } = await sgp.api.matchHistoryQuery.getGameDetailsByGameId(game.gameId, {
-            __sgpServerId: sgpServerId.value
+            __sgpServerId: serverId
           })
 
           wrappedGame = markRaw({ source: 'sgp', gameId: game.gameId, data })
@@ -346,13 +356,14 @@ export function provideMatchHistory(
           wrappedGame = markRaw({ source: 'lcu', gameId: game.gameId, data })
         }
 
-        if (page.value) {
+        if (page.value === targetPage && page.value && sgpServerId.value === serverId) {
+          archive(game, wrappedGame)
           page.value.details[game.gameId] = wrappedGame
         }
       } catch (error) {
         log.warn(componentName, error)
       } finally {
-        if (page.value) {
+        if (page.value === targetPage && page.value) {
           page.value.detailsLoading[game.gameId] = false
         }
       }
@@ -361,8 +372,9 @@ export function provideMatchHistory(
     await Promise.all(games.map((g) => gameDetailsQueue.add(() => task(g))))
   }
 
-  const completeLcuGame = async (g: Game): Promise<LcuGameSummary> => {
-    const cached = pts.gameSummaryLruMap.get(`lcu:${g.gameId}`) as LcuGameSummary | undefined
+  const completeLcuGame = async (g: Game, serverId: string): Promise<LcuGameSummary> => {
+    const cached = pts.gameSummaryLruMap.get(`lcu:${serverId}:${g.gameId}`) as
+      LcuGameSummary | undefined
     if (cached) {
       return cached
     }
@@ -377,6 +389,8 @@ export function provideMatchHistory(
 
   const loadMatchHistory = async (params: MatchHistoryQueryParams = {}) => {
     if (isLoading.value) return
+    const serverId = sgpServerId.value
+    const requestedPuuid = puuid.value
 
     const decision = dataSourceDecision.value
     logDataSourceDecision(decision)
@@ -413,10 +427,11 @@ export function provideMatchHistory(
           puuid.value,
           {
             ...params,
-            __sgpServerId: sgpServerId.value
+            __sgpServerId: serverId
           }
         )
 
+        if (serverId !== sgpServerId.value || requestedPuuid !== puuid.value) return
         const games = data.games
           .filter((g) => g.json) // 有时候服务器内容错误，没有这个 json 字段，原因不明
           .map(
@@ -453,6 +468,7 @@ export function provideMatchHistory(
           startIndex + count - 1
         )
 
+        if (serverId !== sgpServerId.value || requestedPuuid !== puuid.value) return
         const games = data.games.games
           .filter((g) => !!g && typeof g.gameId === 'number')
           .map((g) => markRaw({ source: 'lcu', data: g, gameId: g.gameId }) as LcuOrSgpGameSummary)
@@ -463,15 +479,16 @@ export function provideMatchHistory(
               return g
             }
 
-            const complete = await completeLcuGame(g.data)
-            pts.gameSummaryLruMap.set(`lcu:${complete.gameId}`, markRaw(complete))
+            const complete = await completeLcuGame(g.data, serverId)
+            pts.gameSummaryLruMap.set(`lcu:${serverId}:${complete.gameId}`, markRaw(complete))
             return markRaw(complete) as LcuOrSgpGameSummary
           })
         )
 
+        if (serverId !== sgpServerId.value || requestedPuuid !== puuid.value) return
         completedGames.forEach((g) => {
           if (g.source === 'lcu') {
-            pts.gameSummaryLruMap.set(`lcu:${g.gameId}`, markRaw(g))
+            pts.gameSummaryLruMap.set(`lcu:${serverId}:${g.gameId}`, markRaw(g))
           }
         })
 
@@ -516,6 +533,8 @@ export function provideMatchHistory(
 
   const collectMatchHistory = async (params: MatchHistoryCollectParams) => {
     if (isLoading.value) return
+    const serverId = sgpServerId.value
+    const requestedPuuid = puuid.value
 
     const decision = dataSourceDecision.value
     logDataSourceDecision(decision, 'match history collection')
@@ -576,11 +595,15 @@ export function provideMatchHistory(
               startIndex:
                 collectState.value.currentIteration * collectState.value.params.countPerIteration,
               count: collectState.value.params.countPerIteration,
-              __sgpServerId: sgpServerId.value
+              __sgpServerId: serverId
             }
           )
 
-          if (!shouldContinueCollecting()) {
+          if (
+            !shouldContinueCollecting() ||
+            serverId !== sgpServerId.value ||
+            requestedPuuid !== puuid.value
+          ) {
             break
           }
 
@@ -641,7 +664,11 @@ export function provideMatchHistory(
               1
           )
 
-          if (!shouldContinueCollecting()) {
+          if (
+            !shouldContinueCollecting() ||
+            serverId !== sgpServerId.value ||
+            requestedPuuid !== puuid.value
+          ) {
             break
           }
 
@@ -667,13 +694,17 @@ export function provideMatchHistory(
                 return g
               }
 
-              const complete = await completeLcuGame(g.data)
-              pts.gameSummaryLruMap.set(`lcu:${complete.gameId}`, markRaw(complete))
+              const complete = await completeLcuGame(g.data, serverId)
+              pts.gameSummaryLruMap.set(`lcu:${serverId}:${complete.gameId}`, markRaw(complete))
               return markRaw(complete) as LcuOrSgpGameSummary
             })
           )
 
-          if (!shouldContinueCollecting()) {
+          if (
+            !shouldContinueCollecting() ||
+            serverId !== sgpServerId.value ||
+            requestedPuuid !== puuid.value
+          ) {
             break
           }
 
@@ -739,6 +770,8 @@ export function provideMatchHistory(
 
   const loadDetails = async (gameId: number) => {
     if (!page.value || page.value.detailsLoading[gameId]) return
+    const targetPage = page.value
+    const serverId = sgpServerId.value
 
     const decision = dataSourceDecision.value
     logDataSourceDecision(decision, 'match history details')
@@ -752,19 +785,24 @@ export function provideMatchHistory(
     try {
       if (decision.source === 'sgp') {
         const { data } = await sgp.api.matchHistoryQuery.getGameDetailsByGameId(gameId, {
-          __sgpServerId: sgpServerId.value
+          __sgpServerId: serverId
         })
 
+        if (page.value !== targetPage || sgpServerId.value !== serverId) return
         page.value.details[gameId] = markRaw({ source: 'sgp', gameId, data })
       } else {
         const { data } = await lc.api.matchHistory.getTimeline(gameId)
 
+        if (page.value !== targetPage || sgpServerId.value !== serverId) return
         page.value.details[gameId] = markRaw({ source: 'lcu', gameId, data })
       }
+      const summary = targetPage.games.find((game) => game.gameId === gameId)
+      if (summary)
+        await review.archive({ serverId, gameId, summary, details: targetPage.details[gameId] })
     } catch (error) {
       log.error(componentName, error)
     } finally {
-      page.value.detailsLoading[gameId] = false
+      targetPage.detailsLoading[gameId] = false
     }
   }
 

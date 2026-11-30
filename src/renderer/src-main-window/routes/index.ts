@@ -11,6 +11,11 @@ const router = createRouter({
   history: createWebHashHistory(),
   routes: [
     {
+      name: 'review',
+      path: '/review',
+      component: () => import('@main-window/views/review/ReviewCenter.vue')
+    },
+    {
       path: '/',
       name: 'root',
       redirect: { name: 'player-tabs' }

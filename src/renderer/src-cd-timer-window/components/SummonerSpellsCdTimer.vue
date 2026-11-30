@@ -41,15 +41,12 @@ import {
   POSITIONS,
   positionLabel,
   positionOrder,
-  cooldownSeconds,
-  createSpellTimer,
   formatTimerMessage,
   formatActiveTimerMessages,
   gameTimeNow,
   liveEnemyRows,
   timerBaseTimestamp,
   shouldReportTimer,
-  type SpellTimer,
   type TimerRow,
   type TimerLiveData
 } from '@shared/cd-timer'
@@ -72,8 +69,19 @@ useIntervalFn(() => {
   now.value = Date.now()
 }, 100)
 const currentGameTime = computed(() => gameTimeNow(ctws.liveData, now.value))
-const timers = shallowReactive<Record<string, SpellTimer>>({})
+const timers = computed(() => ctws.timers)
 const lastMessage = ref('')
+wm.cdTimerWindow.onTimerReminder((reminders) => {
+  message.info(
+    reminders
+      .map(
+        (r) =>
+          `${r.label} ${r.slot} · ${t(r.kind === 'ready' ? 'review.timerReady' : 'review.timerSoon', { seconds: ctws.settings.reminderLeadSeconds })}`
+      )
+      .join(' / '),
+    { duration: 5000 }
+  )
+})
 const rosterSnapshot = shallowRef<TimerLiveData | null>(ctws.liveData)
 const manualPositions = shallowReactive<Record<string, string>>({})
 const lcuItems = computed<TimerRow[]>(() => {
@@ -219,92 +227,36 @@ const timerId = (row: TimerRow, slot: 'd' | 'f') =>
   [row.id, slot, slot === 'd' ? row.spell1Id : row.spell2Id].join('-')
 
 const displayTimestamp = (row: TimerRow, slot: 'd' | 'f') => {
-  const timer = timers[timerId(row, slot)]
+  const timer = timers.value[timerId(row, slot)]
   return timer ? timerBaseTimestamp(timer, currentGameTime.value, now.value) : null
 }
 
-const toggleTimer = (row: TimerRow, slot: 'd' | 'f') => {
-  const id = timerId(row, slot)
-  const existing = timers[id]
-  if (
-    existing &&
-    (existing.type === 'countup' ||
-      timerBaseTimestamp(existing, currentGameTime.value, now.value) > now.value)
-  ) {
-    delete timers[id]
-    return
-  }
-  const spellId = slot === 'd' ? row.spell1Id : row.spell2Id
-  if (!spellId) {
-    message.warning(t('cdTimer.window.waitingForSpells'))
-    return
-  }
-  const mode = ctws.liveData?.gameMode || lcs.gameflow.session?.gameData.queue.gameMode
-  const haste = ctws.supportedGameModes.find((item) => item.gameMode === mode)?.abilityHaste ?? 0
-  const cooldown = cooldownSeconds(spellId, lcs.gameData.summonerSpells[spellId]?.cooldown, haste)
-  const timer = createSpellTimer(
-    ctws.settings.timerType,
-    cooldown,
-    Date.now(),
-    gameTimeNow(ctws.liveData, Date.now())
-  )
-  if (!timer) {
+const toggleTimer = async (row: TimerRow, slot: 'd' | 'f') => {
+  try {
+    await wm.cdTimerWindow.toggleTimer({ ...row }, slot)
+  } catch {
     message.warning(t('cdTimer.window.cooldownUnavailable'))
-    return
   }
-  timers[id] = timer
 }
-
-// Keep the wall-clock fallback aligned with the game clock (including pauses).
 watch(
   () => ctws.liveData,
   (data) => {
-    if (!data) return
-    rosterSnapshot.value = data
-    for (const [id, timer] of Object.entries(timers)) {
-      if (timer.gameTimestamp === null) {
-        timers[id] = {
-          ...timer,
-          gameTimestamp: data.gameTime + (timer.baseTimestamp - Date.now()) / 1000
-        }
-      } else {
-        timers[id] = {
-          ...timer,
-          baseTimestamp: Date.now() + (timer.gameTimestamp - data.gameTime) * 1000
-        }
-      }
-    }
+    if (data) rosterSnapshot.value = data
   }
 )
-
+watch(items, (rows) => {
+  void wm.cdTimerWindow.updateTimerLabels(rows.map((row) => ({ ...row }))).catch(() => {})
+})
 const adjustTimer = (row: TimerRow, slot: 'd' | 'f', delta: number) => {
-  const id = timerId(row, slot)
-  const timer = timers[id]
-  if (!timer) return
-  const base = timerBaseTimestamp(timer, currentGameTime.value, now.value)
-  const deltaMs = delta * (ctws.settings.reverseAdjustmentDirection ? -50 : 50)
-  const target =
-    timer.type === 'countdown'
-      ? Math.max(now.value, base + deltaMs)
-      : Math.min(now.value, base + deltaMs)
-  timers[id] = {
-    ...timer,
-    baseTimestamp: timer.baseTimestamp + target - base,
-    gameTimestamp:
-      timer.gameTimestamp === null ? null : timer.gameTimestamp + (target - base) / 1000
-  }
+  void wm.cdTimerWindow
+    .adjustTimer(timerId(row, slot), delta)
+    .catch(() => message.warning(t('cdTimer.window.cooldownUnavailable')))
 }
-
-const clearTimers = () => {
-  for (const id of Object.keys(timers)) delete timers[id]
-  lastMessage.value = ''
-  resetRightClick()
-}
-watch(() => ctws.settings.timerType, clearTimers)
 watch(
   [() => lcs.gameflow.session?.gameData.gameId, () => lcs.gameflow.session?.phase === 'InProgress'],
   () => {
-    clearTimers()
+    lastMessage.value = ''
+    resetRightClick()
     rosterSnapshot.value = null
     for (const id of Object.keys(manualPositions)) delete manualPositions[id]
   }
@@ -315,7 +267,7 @@ const sendInGameText = async (row: TimerRow, slot: 'd' | 'f') => {
     message.info(t('cdTimer.window.reportExcluded'))
     return
   }
-  const timer = timers[timerId(row, slot)]
+  const timer = timers.value[timerId(row, slot)]
   if (!timer) return
   const text = formatTimerMessage(
     row.label,
@@ -340,7 +292,7 @@ const sendAllInGameText = async () => {
         .map((slot) => ({
           label: row.label,
           slot,
-          timer: timers[timerId(row, slot)]
+          timer: timers.value[timerId(row, slot)]
         }))
     ),
     timestamp,

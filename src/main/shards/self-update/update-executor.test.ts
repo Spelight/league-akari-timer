@@ -1,5 +1,6 @@
 import type { SelfUpdateReleaseInfo } from '@shared/shards/self-update'
 import cp from 'node:child_process'
+import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import { Readable } from 'node:stream'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
@@ -60,10 +61,11 @@ function createRelease(): SelfUpdateReleaseInfo {
       platform: 'win32',
       arch: 'x64',
       fileName: 'LeagueAkari-2.0.0-win.7z',
-      size: 100,
-      downloadUrl: 'https://example.com/LeagueAkari-2.0.0-win.7z',
+      size: 14,
+      downloadUrl:
+        'https://github.com/Spelight/league-akari-timer/releases/download/v2.0.0/LeagueAkari-2.0.0-win.7z',
       contentType: 'application/x-7z-compressed',
-      sha256: null
+      sha256: createHash('sha256').update('update archive').digest('hex')
     }
   }
 }
@@ -131,6 +133,24 @@ describe('SelfUpdateExecutor', () => {
     await expect(started).resolves.toEqual({ result: 'ok' })
     expect(context.state.updateProgressInfo).toBeNull()
   })
+
+  test.each(['bad-hash', 'bad-size', 'foreign-source'])(
+    'rejects %s before preparing an installer',
+    async (kind) => {
+      const context = createContext({
+        get: vi.fn(async () => ({ data: Readable.from(['update archive']), headers: {} })),
+        defaults: {}
+      } as never)
+      const release = createRelease()
+      if (kind === 'bad-hash') release.artifact!.sha256 = '0'.repeat(64)
+      if (kind === 'bad-size') release.artifact!.size = 99
+      if (kind === 'foreign-source') release.artifact!.downloadUrl = 'https://example.com/update.7z'
+      const copy = vi.spyOn(fs.promises, 'copyFile')
+      expect((await new SelfUpdateExecutor(context).start(release)).result).toBe('failed')
+      expect(copy).not.toHaveBeenCalled()
+      if (kind === 'foreign-source') expect(context.httpClient.get).not.toHaveBeenCalled()
+    }
+  )
 
   test('rejects a release without a selected update artifact', async () => {
     const httpClient = {

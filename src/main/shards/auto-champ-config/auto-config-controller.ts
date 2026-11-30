@@ -7,6 +7,7 @@ import {
   type ChampionConfigMeta,
   GAME_MODE_TYPE_MAP
 } from './context'
+import { selectChampionPreset } from './preset-selection'
 import type { ChampionRunesConfig, SummonerSpellsConfig } from './state'
 
 export class AutoChampConfigController {
@@ -21,7 +22,15 @@ export class AutoChampConfigController {
     const { leagueClient, mobxUtils, settings } = this.context
 
     mobxUtils.reaction(
-      () => [leagueClient.data.champSelect.currentChampion, settings.enabled] as const,
+      () =>
+        [
+          leagueClient.data.champSelect.currentChampion,
+          settings.enabled,
+          leagueClient.data.champSelect.session?.myTeam.find(
+            (p) => p.cellId === leagueClient.data.champSelect.session?.localPlayerCellId
+          )?.assignedPosition,
+          leagueClient.data.gameflow.session?.gameData.queue.type
+        ] as const,
       ([championId, enabled]) => {
         if (!enabled || !championId) {
           return
@@ -49,12 +58,7 @@ export class AutoChampConfigController {
         if (gameMode === 'CLASSIC') {
           // 目前有 RANKED_FLEX_SR, RANKED_SOLO_5x5
           if (queueType.startsWith('RANKED_')) {
-            const rankedConfigKey = `ranked-${selfPosition}`
-            if (settings.runesV2[championId] && settings.runesV2[championId][rankedConfigKey]) {
-              configKey = rankedConfigKey
-            } else {
-              configKey = 'ranked-default'
-            }
+            configKey = `ranked-${selfPosition}`
           } else {
             configKey = 'normal'
           }
@@ -66,8 +70,8 @@ export class AutoChampConfigController {
           return
         }
 
-        const runes = settings.runesV2[championId]?.[configKey]
-        const spells = settings.summonerSpells[championId]?.[configKey]
+        const runes = selectChampionPreset(settings.runesV2[championId], configKey)
+        const spells = selectChampionPreset(settings.summonerSpells[championId], configKey)
 
         if (runes) {
           void this._createOrReplaceRunesPage(runes, { championId, position: selfPosition })

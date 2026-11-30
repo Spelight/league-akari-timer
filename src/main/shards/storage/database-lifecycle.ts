@@ -6,6 +6,7 @@ import type { DataSource, QueryRunner } from 'typeorm'
 import { LEAGUE_AKARI_DB_CURRENT_VERSION, type StorageMainContext } from './context'
 import { v10_LA1_2_0initializationUpgrade } from './upgrades/version-10'
 import { v15_LA1_2_2Upgrade } from './upgrades/version-15'
+import { v16_ReviewArchiveUpgrade } from './upgrades/version-16'
 
 const DATABASE_CORRUPTION_MESSAGES = ['database disk image is malformed', 'file is not a database']
 
@@ -58,10 +59,9 @@ export function isDatabaseCorruptionError(error: unknown) {
 export class StorageDatabaseLifecycle {
   private readonly _upgrades = {
     10: v10_LA1_2_0initializationUpgrade,
-    15: v15_LA1_2_2Upgrade
+    15: v15_LA1_2_2Upgrade,
+    16: v16_ReviewArchiveUpgrade
   }
-
-  private _rebuildOnUpgradeFailedAttempted = false
 
   constructor(private readonly context: StorageMainContext) {}
 
@@ -113,25 +113,20 @@ export class StorageDatabaseLifecycle {
 
     if (needToPerformUpgrade) {
       this.context.logger.info(`Database needs to be upgraded from ${cv} version`)
+      if (cv > 0 && dbPath) {
+        const backupPath = join(
+          dirname(dbPath),
+          `${dayjs().format('YYYYMMDDHHmmssSSS')}_before-v16.db`
+        )
+        await dataSource.query('VACUUM INTO ?', [backupPath])
+        this.context.logger.info('Consistent pre-migration database backup created', backupPath)
+      }
 
       try {
         await this._runMigrationsInTransaction(dataSource, cv)
       } catch (error) {
-        // Retry once by recreating the database to avoid infinite loops
-        if (!this._rebuildOnUpgradeFailedAttempted) {
-          this.context.logger.error(
-            'Database upgrade failed, will recreate database once and retry',
-            error
-          )
-          this._rebuildOnUpgradeFailedAttempted = true
-
-          await this._recreateDatabase(dataSource, dbPath)
-
-          // After recreation, run migrations from empty (version 0)
-          await this._runMigrationsInTransaction(dataSource, 0)
-        } else {
-          throw error
-        }
+        this.context.logger.error('Database migration rolled back; existing data preserved', error)
+        throw error
       }
     }
   }

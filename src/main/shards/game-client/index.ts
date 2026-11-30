@@ -27,6 +27,7 @@ import {
   type SettingsFileMode
 } from './context'
 import { GameClientIpcHandlers } from './ipc-handlers'
+import { GameLiveDataController } from './live-data-controller'
 import { GameClientSettingsFileController } from './settings-file-controller'
 import { GameClientShortcutController } from './shortcut-controller'
 import { GameClientSettings } from './state'
@@ -61,6 +62,10 @@ export class GameClientMain implements IAkariShardInitDispose {
   private readonly _gameClientApi: GameClientHttpApiAxiosHelper
 
   public readonly settings = new GameClientSettings()
+  private readonly _liveData: GameLiveDataController
+  get liveData() {
+    return this._liveData.state.data
+  }
 
   private _gameClientCachedRunningPids: number[] = []
 
@@ -75,6 +80,11 @@ export class GameClientMain implements IAkariShardInitDispose {
   ) {
     this._logger = _loggerFactory.create(GameClientMain.id)
     this._gameClientApi = new GameClientHttpApiAxiosHelper(this._httpClient)
+    this._liveData = new GameLiveDataController(
+      this._gameClientApi,
+      this._leagueClient,
+      this._mobxUtils
+    )
 
     this._settingService = _settingFactory.register(
       GameClientMain.id,
@@ -122,6 +132,11 @@ export class GameClientMain implements IAkariShardInitDispose {
     await this._setupState()
     this._ipcHandlers.register()
     this._shortcutController.watch()
+    this._liveData.start()
+  }
+
+  async onDispose() {
+    this._liveData.dispose()
   }
 
   async terminateGameClient() {

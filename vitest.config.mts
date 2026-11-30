@@ -24,6 +24,7 @@ export default defineConfig({
     }
   },
   test: {
+    include: ['src/**/*.{test,spec}.{ts,tsx,js,jsx}'],
     globals: true,
     environment: 'node'
   }

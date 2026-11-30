@@ -28,8 +28,40 @@ export class OngoingGameMatchHistoryLoader {
 
   constructor(private readonly _context: OngoingGameMainContext) {}
 
+  private _scope: string | null = null
+
+  private _readScope() {
+    const { leagueClient, sgp, state } = this._context
+    return JSON.stringify([
+      leagueClient.state.auth?.region,
+      leagueClient.state.auth?.rsoPlatformId,
+      sgp.state.availability.sgpServerId,
+      leagueClient.data.summoner.me?.puuid,
+      leagueClient.data.gameflow.session?.gameData.gameId,
+      state.queryStage.phase
+    ])
+  }
+
+  private _ensureScope() {
+    const scope = this._readScope()
+    if (this._scope !== scope) {
+      if (this._scope !== null) {
+        this._context.queueKeeper.cancelAll()
+        this._context.state.clear()
+        this._context.ipc.sendEvent(ONGOING_GAME_MAIN_NAMESPACE, 'clear')
+      }
+      this._scope = scope
+    }
+    return scope
+  }
+
   watch() {
     const { leagueClient, logger, mobxUtils, settings, sgp, state } = this._context
+    mobxUtils.reaction(
+      () => this._readScope(),
+      () => this._ensureScope(),
+      { fireImmediately: true }
+    )
     const currentQueueTagInfo = computed(() => {
       if (state.draft) {
         if (state.draft.queueId === 0 || state.draft.queueId === -1) {
@@ -178,6 +210,7 @@ export class OngoingGameMatchHistoryLoader {
   ) {
     const { force, apiSource, priority } = options
     const { ipc, leagueClient, logger, queueKeeper, sgp, state } = this._context
+    const scope = this._ensureScope()
 
     const loadGameDetails = async (gameId: number) => {
       const current = state.gameDetails[gameId]
@@ -188,7 +221,7 @@ export class OngoingGameMatchHistoryLoader {
       }
 
       if (apiSource === 'sgp') {
-        const cached = this._gameDetailsLruMap.get(`sgp:${gameId}`)
+        const cached = this._gameDetailsLruMap.get(`sgp:${scope}:${gameId}`)
 
         if (cached) {
           logger.info('Game details hit cache', 'sgp', gameId)
@@ -197,7 +230,7 @@ export class OngoingGameMatchHistoryLoader {
           return
         }
 
-        if (queueKeeper.hasTask(`sgp-game-details:${gameId}`)) {
+        if (queueKeeper.hasTask(`sgp-game-details:${scope}:${gameId}`)) {
           logger.debug('Game details already in queue', 'sgp', gameId)
           return
         }
@@ -205,7 +238,7 @@ export class OngoingGameMatchHistoryLoader {
         try {
           const { data } = await queueKeeper.add(
             'match-history',
-            `sgp-game-details:${gameId}`,
+            `sgp-game-details:${scope}:${gameId}`,
             () => sgp.api.matchHistoryQuery.getGameDetailsByGameId(gameId),
             {
               priority: priority ?? ONGOING_GAME_LOADING_PRIORITY.GAME_DETAILS,
@@ -213,14 +246,16 @@ export class OngoingGameMatchHistoryLoader {
             }
           )
 
+          if (scope !== this._readScope()) return
           logger.info('Game details loaded: SGP', gameId)
 
           const toBeLoaded = { data, source: 'sgp', gameId } satisfies SgpGameDetails
 
-          this._gameDetailsLruMap.set(`sgp:${gameId}`, toBeLoaded)
+          this._gameDetailsLruMap.set(`sgp:${scope}:${gameId}`, toBeLoaded)
           runInAction(() => (state.gameDetails[gameId] = toBeLoaded))
           ipc.sendEvent(ONGOING_GAME_MAIN_NAMESPACE, 'game-details-loaded', gameId, toBeLoaded)
         } catch (error) {
+          if (scope !== this._readScope()) return
           if (isAbortError(error)) {
             logger.info('Game details loading aborted', gameId)
             return
@@ -229,7 +264,7 @@ export class OngoingGameMatchHistoryLoader {
           logger.warn('Error loading game details', error, gameId)
         }
       } else {
-        const cached = this._gameDetailsLruMap.get(`lcu:${gameId}`)
+        const cached = this._gameDetailsLruMap.get(`lcu:${scope}:${gameId}`)
         if (cached) {
           logger.info('Game details hit cache', 'lcu', gameId)
           runInAction(() => (state.gameDetails[gameId] = cached))
@@ -237,7 +272,7 @@ export class OngoingGameMatchHistoryLoader {
           return
         }
 
-        if (queueKeeper.hasTask(`lcu-game-details:${gameId}`)) {
+        if (queueKeeper.hasTask(`lcu-game-details:${scope}:${gameId}`)) {
           logger.debug('Game details already in queue', 'lcu', gameId)
           return
         }
@@ -245,7 +280,7 @@ export class OngoingGameMatchHistoryLoader {
         try {
           const { data } = await queueKeeper.add(
             'misc',
-            `lcu-game-details:${gameId}`,
+            `lcu-game-details:${scope}:${gameId}`,
             () => leagueClient.api.matchHistory.getTimeline(gameId),
             {
               priority: priority ?? ONGOING_GAME_LOADING_PRIORITY.GAME_DETAILS,
@@ -253,14 +288,16 @@ export class OngoingGameMatchHistoryLoader {
             }
           )
 
+          if (scope !== this._readScope()) return
           logger.info('Game details loaded: LCU', gameId)
 
           const toBeLoaded = { data, source: 'lcu', gameId } satisfies LcuGameTimeline
 
-          this._gameDetailsLruMap.set(`lcu:${gameId}`, toBeLoaded)
+          this._gameDetailsLruMap.set(`lcu:${scope}:${gameId}`, toBeLoaded)
           runInAction(() => (state.gameDetails[gameId] = toBeLoaded))
           ipc.sendEvent(ONGOING_GAME_MAIN_NAMESPACE, 'game-details-loaded', gameId, toBeLoaded)
         } catch (error) {
+          if (scope !== this._readScope()) return
           if (isAbortError(error)) {
             logger.info('Game details loading aborted', gameId)
             return
@@ -283,6 +320,7 @@ export class OngoingGameMatchHistoryLoader {
   ) {
     const { force, apiSource } = options
     const { ipc, leagueClient, logger, queueKeeper, sgp, state } = this._context
+    const scope = this._ensureScope()
 
     const loadGame = async (gameId: number) => {
       const current = state.additionalGame[gameId]
@@ -293,7 +331,7 @@ export class OngoingGameMatchHistoryLoader {
       }
 
       if (apiSource === 'sgp') {
-        const cached = this._gameSummaryLruMap.get(`sgp:${gameId}`)
+        const cached = this._gameSummaryLruMap.get(`sgp:${scope}:${gameId}`)
 
         if (cached) {
           logger.info('Game details hit cache', 'sgp', gameId)
@@ -302,7 +340,7 @@ export class OngoingGameMatchHistoryLoader {
           return
         }
 
-        if (queueKeeper.hasTask(`sgp-additional-game-summary:${gameId}`)) {
+        if (queueKeeper.hasTask(`sgp-additional-game-summary:${scope}:${gameId}`)) {
           logger.debug('Additional game already in queue', 'sgp', gameId)
           return
         }
@@ -312,7 +350,7 @@ export class OngoingGameMatchHistoryLoader {
 
           const { data } = await queueKeeper.add(
             'misc',
-            `sgp-additional-game-summary:${gameId}`,
+            `sgp-additional-game-summary:${scope}:${gameId}`,
             () => sgp.api.matchHistoryQuery.getGameSummaryByGameId(gameId),
             {
               priority: Infinity,
@@ -320,14 +358,16 @@ export class OngoingGameMatchHistoryLoader {
             }
           )
 
+          if (scope !== this._readScope()) return
           logger.info('Additional game loaded: SGP', gameId)
 
           const toBeLoaded = { data, source: 'sgp', gameId } satisfies SgpGameSummary
 
-          this._gameSummaryLruMap.set(`sgp:${gameId}`, toBeLoaded)
+          this._gameSummaryLruMap.set(`sgp:${scope}:${gameId}`, toBeLoaded)
           runInAction(() => (state.additionalGame[gameId] = toBeLoaded))
           ipc.sendEvent(ONGOING_GAME_MAIN_NAMESPACE, 'additional-game-loaded', gameId, toBeLoaded)
         } catch (error) {
+          if (scope !== this._readScope()) return
           if (isAbortError(error)) {
             logger.info('Additional game loading aborted', gameId)
             return
@@ -336,7 +376,7 @@ export class OngoingGameMatchHistoryLoader {
           logger.warn('Error loading additional game', error, gameId)
         }
       } else {
-        const cached = this._gameSummaryLruMap.get(`lcu:${gameId}`)
+        const cached = this._gameSummaryLruMap.get(`lcu:${scope}:${gameId}`)
 
         if (cached) {
           logger.info('Additional game hit cache', 'lcu', gameId)
@@ -345,7 +385,7 @@ export class OngoingGameMatchHistoryLoader {
           return
         }
 
-        if (queueKeeper.hasTask(`lcu-additional-game-summary:${gameId}`)) {
+        if (queueKeeper.hasTask(`lcu-additional-game-summary:${scope}:${gameId}`)) {
           logger.debug('Additional game already in queue', 'lcu', gameId)
           return
         }
@@ -355,7 +395,7 @@ export class OngoingGameMatchHistoryLoader {
 
           const { data } = await queueKeeper.add(
             'misc',
-            `lcu-additional-game-summary:${gameId}`,
+            `lcu-additional-game-summary:${scope}:${gameId}`,
             () => leagueClient.api.matchHistory.getGame(gameId),
             {
               priority: Infinity,
@@ -363,14 +403,16 @@ export class OngoingGameMatchHistoryLoader {
             }
           )
 
+          if (scope !== this._readScope()) return
           logger.info('Additional game loaded: LCU', gameId)
 
           const toBeLoaded = { data, source: 'lcu', gameId } satisfies LcuGameSummary
 
-          this._gameSummaryLruMap.set(`lcu:${gameId}`, toBeLoaded)
+          this._gameSummaryLruMap.set(`lcu:${scope}:${gameId}`, toBeLoaded)
           runInAction(() => (state.additionalGame[gameId] = toBeLoaded))
           ipc.sendEvent(ONGOING_GAME_MAIN_NAMESPACE, 'additional-game-loaded', gameId, toBeLoaded)
         } catch (error) {
+          if (scope !== this._readScope()) return
           if (isAbortError(error)) {
             logger.info('Additional game loading aborted', gameId)
             return
@@ -394,6 +436,7 @@ export class OngoingGameMatchHistoryLoader {
   ) {
     const { params, force, apiSource } = options
     const { ipc, leagueClient, logger, queueKeeper, sgp, state } = this._context
+    const scope = this._ensureScope()
 
     const current = state.matchHistory[puuid]
 
@@ -425,7 +468,7 @@ export class OngoingGameMatchHistoryLoader {
 
     if (apiSource === 'sgp') {
       try {
-        if (queueKeeper.hasTask(`sgp-match-history:${puuid}`)) {
+        if (queueKeeper.hasTask(`sgp-match-history:${scope}:${puuid}`)) {
           logger.debug('Player match history already in queue', 'sgp', puuid)
           return
         }
@@ -434,7 +477,7 @@ export class OngoingGameMatchHistoryLoader {
 
         const { data } = await queueKeeper.add(
           'match-history',
-          `sgp-match-history:${puuid}`,
+          `sgp-match-history:${scope}:${puuid}`,
           () => sgp.api.matchHistoryQuery.getMatchHistorySummaryByPlayerPuuid(puuid, params),
           {
             priority: ONGOING_GAME_LOADING_PRIORITY.MATCH_HISTORY,
@@ -442,6 +485,7 @@ export class OngoingGameMatchHistoryLoader {
           }
         )
 
+        if (scope !== this._readScope()) return
         const filtered = data.games.filter((g) => g.json)
 
         const toBeLoaded = {
@@ -458,6 +502,7 @@ export class OngoingGameMatchHistoryLoader {
 
         logger.info('Load player match history completed: SGP API', puuid)
       } catch (error) {
+        if (scope !== this._readScope()) return
         if (isAbortError(error)) {
           logger.info('Player match history loading aborted', puuid)
           return
@@ -468,7 +513,7 @@ export class OngoingGameMatchHistoryLoader {
       }
     } else {
       try {
-        if (queueKeeper.hasTask(`lcu-match-history:${puuid}`)) {
+        if (queueKeeper.hasTask(`lcu-match-history:${scope}:${puuid}`)) {
           logger.debug('Player match history already in queue', 'lcu', puuid)
           return
         }
@@ -477,12 +522,12 @@ export class OngoingGameMatchHistoryLoader {
 
         const { data } = await queueKeeper.add(
           'match-history',
-          `lcu-match-history:${puuid}`,
+          `lcu-match-history:${scope}:${puuid}`,
           () =>
             leagueClient.api.matchHistory.getMatchHistory(
               puuid,
               params.startIndex ?? 0,
-              (params.count ?? 20) - 1
+              (params.startIndex ?? 0) + (params.count ?? 20) - 1
             ),
           {
             priority: ONGOING_GAME_LOADING_PRIORITY.MATCH_HISTORY,
@@ -490,16 +535,18 @@ export class OngoingGameMatchHistoryLoader {
           }
         )
 
+        if (scope !== this._readScope()) return
         const detailedGameMap: Record<number, LcuGameSummary> = {}
         const completeGame = async (gameId: number) => {
-          const cached = this._gameSummaryLruMap.get(`lcu:${gameId}`) as LcuGameSummary | undefined
+          const cached = this._gameSummaryLruMap.get(`lcu:${scope}:${gameId}`) as
+            LcuGameSummary | undefined
 
           if (cached) {
             detailedGameMap[gameId] = cached
             return
           }
 
-          if (queueKeeper.hasTask(`lcu-game-summary:${gameId}`)) {
+          if (queueKeeper.hasTask(`lcu-game-summary:${scope}:${gameId}`)) {
             logger.debug('Game summary already in queue', 'lcu', gameId)
             return
           }
@@ -507,7 +554,7 @@ export class OngoingGameMatchHistoryLoader {
           try {
             const { data } = await queueKeeper.add(
               'misc',
-              `lcu-game-summary:${gameId}`,
+              `lcu-game-summary:${scope}:${gameId}`,
               () => leagueClient.api.matchHistory.getGame(gameId),
               {
                 priority: Infinity,
@@ -515,7 +562,8 @@ export class OngoingGameMatchHistoryLoader {
               }
             )
 
-            this._gameSummaryLruMap.set(`lcu:${gameId}`, {
+            if (scope !== this._readScope()) return
+            this._gameSummaryLruMap.set(`lcu:${scope}:${gameId}`, {
               gameId,
               source: 'lcu',
               data
@@ -523,6 +571,7 @@ export class OngoingGameMatchHistoryLoader {
 
             detailedGameMap[gameId] = { gameId, source: 'lcu', data }
           } catch (error) {
+            if (scope !== this._readScope()) return
             if (isAbortError(error)) {
               logger.info('Game summary loading aborted', puuid, gameId)
               return
@@ -534,6 +583,7 @@ export class OngoingGameMatchHistoryLoader {
 
         await Promise.allSettled(data.games.games.map((g) => completeGame(g.gameId)))
 
+        if (scope !== this._readScope()) return
         const games = data.games.games.map(
           (g) => detailedGameMap[g.gameId] || { gameId: g.gameId, source: 'lcu', data: g }
         )
@@ -550,6 +600,7 @@ export class OngoingGameMatchHistoryLoader {
 
         logger.info('Load player match history completed: LCU API', puuid)
       } catch (error) {
+        if (scope !== this._readScope()) return
         if (isAbortError(error)) {
           logger.info('Player match history loading aborted', puuid)
           return

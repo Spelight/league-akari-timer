@@ -1,5 +1,6 @@
 import { LeagueClientRenderer } from '@renderer-shared/shards/league-client'
 import { LoggerRenderer } from '@renderer-shared/shards/logger'
+import { ReviewRenderer } from '@renderer-shared/shards/review'
 import type { SettingUtilsRenderer } from '@renderer-shared/shards/setting-utils'
 import { SavedSettingWatcher } from '@renderer-shared/shards/setting-utils/saved-setting-watcher'
 import { SgpRenderer } from '@renderer-shared/shards/sgp'
@@ -25,6 +26,7 @@ vi.mock('@renderer-shared/shards', () => ({ useInstance: mocks.useInstance }))
 vi.mock('@renderer-shared/shards/league-client', () => ({
   LeagueClientRenderer: class {}
 }))
+vi.mock('@renderer-shared/shards/review', () => ({ ReviewRenderer: class {} }))
 vi.mock('@renderer-shared/shards/sgp', () => ({ SgpRenderer: class {} }))
 vi.mock('@renderer-shared/shards/logger', () => ({ LoggerRenderer: class {} }))
 vi.mock('i18next-vue', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
@@ -98,6 +100,7 @@ describe('remembered match history mode', () => {
     mocks.getSgpMatchHistory.mockResolvedValue({ data: { games: [] } })
     mocks.getLcuMatchHistory.mockResolvedValue({ data: { games: { games: [] } } })
     const instances = new Map<unknown, unknown>([
+      [ReviewRenderer, { archive: vi.fn().mockResolvedValue(null) }],
       [
         SgpRenderer,
         {

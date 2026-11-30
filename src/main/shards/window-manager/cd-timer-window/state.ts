@@ -1,4 +1,4 @@
-import type { TimerLiveData, TimerReportKind } from '@shared/cd-timer'
+import type { SpellTimer, TimerLiveData, TimerReportKind } from '@shared/cd-timer'
 import { Rectangle } from 'electron'
 import { makeAutoObservable, observableRef } from 'mobx'
 
@@ -20,6 +20,22 @@ export class CdTimerWindowSettings {
   timerType: 'countdown' | 'countup' = 'countdown'
 
   reportKinds: TimerReportKind[] = ['flash']
+  remindersEnabled = true
+  reminderSound = false
+  reminderLeadSeconds = 15
+  reminderScope: 'flash' | 'summoner' = 'flash'
+  setRemindersEnabled(value: boolean) {
+    this.remindersEnabled = value
+  }
+  setReminderSound(value: boolean) {
+    this.reminderSound = value
+  }
+  setReminderLeadSeconds(value: number) {
+    this.reminderLeadSeconds = value
+  }
+  setReminderScope(value: 'flash' | 'summoner') {
+    this.reminderScope = value
+  }
 
   setReportKinds(value: TimerReportKind[]) {
     this.reportKinds = value
@@ -88,6 +104,10 @@ export class CdTimerWindowState {
   gameTime: number | null = null
 
   liveData: TimerLiveData | null = null
+  timers: Record<string, SpellTimer> = {}
+  setTimers(value: Record<string, SpellTimer>) {
+    this.timers = value
+  }
 
   setLiveData(data: TimerLiveData | null) {
     this.liveData = data
@@ -127,6 +147,7 @@ export class CdTimerWindowState {
     makeAutoObservable(this, {
       trackedBounds: observableRef,
       liveData: observableRef,
+      timers: observableRef,
       supportedGameModes: observableRef
     })
   }

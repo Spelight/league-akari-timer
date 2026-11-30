@@ -1,0 +1,131 @@
+review:
+  eventNames:
+    CHAMPION_KILL: Champion kill
+    BUILDING_KILL: Building destroyed
+    DRAGON: Dragon
+    BARON_NASHOR: Baron Nashor
+    RIFTHERALD: Rift Herald
+    HORDE: Void Grub
+    ATAKHAN: Atakhan
+    TOWER_BUILDING: Turret
+    INHIBITOR_BUILDING: Inhibitor
+  sampleGold: 'Recorded sample {{time}}: selected team gold difference {{gold}}'
+  notComparable: This match is nonstandard, short or incomplete. Facts remain available, but it is excluded from training and historical evaluations.
+  allSegments_one: Show all {{count}} segment
+  allSegments_other: Show all {{count}} segments
+  lessSegments: Show selected player's key segments
+  previousPage: Previous page
+  nextPage: Next page
+  openReplay: Open downloaded replay
+  importMore: Import older matches
+  timerReady: Timer complete
+  timerSoon: Ready in about {{seconds}}s
+  sampledInterval: 'Recorded samples: {{start}} – {{end}}'
+  intervalGain: Interval gain
+  noPhaseSamples: At least two recorded frames are required for this interval.
+  middleHalf: Historical middle 50%
+  recentPrior: Latest 10 / prior 10
+  timelineHelp: Team gold difference from the selected player's side. Move the time slider to see recorded kills and objectives within 30 seconds.
+  timelineTime: Timeline position
+  selectedTime: 'Selected time: {{time}}'
+  noNearbyEvents: No recorded kills or objectives within 30 seconds.
+  frame:
+    gold: Gold earned
+    cs: Creep score
+    xp: Experience
+    damage: Champion damage
+  title: Review center
+  setShortcut: Set shortcut
+  reminders: Cooldown reminders (no chat messages)
+  reminderSound: Reminder sound
+  reminderLead: Advance reminder seconds
+  reminderScope: Reminder scope (independent of chat scope)
+  flash: Flash
+  summoner: All summoner spells
+  subtitle: Start with recorded evidence. Find one useful focus for your next game.
+  empty: No archived matches yet. Connect your client to import your history, or finish a game.
+  importOwn: Import my history
+  refresh: Refresh
+  archive: Match archive
+  report: Match report
+  data: Data and tasks
+  loading: Loading review
+  retry: Retry
+  allPlayers: All archived players
+  player: Analyze player
+  match: Match
+  champion: Champion
+  queue: Queue
+  date: Date
+  result: Result
+  win: Victory
+  loss: Defeat
+  open: Open review
+  back: Back to matches
+  pin: Pin match
+  unpin: Unpin match
+  summary: Match highlights
+  evidence: Evidence and advice
+  fact: Recorded fact
+  association: Temporal association
+  unavailable: Data unavailable for this dimension
+  noAttention: The available evidence does not establish a specific improvement area.
+  history: Personal history
+  historyHelp: Excludes this match. Compares the same queue and role; each relative assessment needs at least 10 valid samples.
+  sameChampion: Same champion and role
+  sameRole: Same role, all champions
+  sample_one: 'Latest {{count}} match'
+  sample_other: 'Latest {{count}} matches'
+  dateRange: Comparison date range
+  current: This match
+  median: Historical median
+  sampleCount: Valid samples
+  crossPatch: Samples include other patches. Consider patch changes when comparing.
+  focus: Focus for the next five games
+  focusHelp: Observes subsequent games on the same champion, role and queue. No task acceptance or written reflection needed.
+  target: Reference target
+  observations_one: '{{count}} game observed'
+  observations_other: '{{count}} games observed'
+  events: Key segments
+  temporalOnly: Adjacent in time only. Missing positions prevent identifying a shared fight.
+  spatial: Combat events meeting time and distance conditions
+  replayTime: Suggested replay time near {{time}}
+  dimensions: Full dimension analysis
+  lane: Laning
+  economy: Farming and economy
+  combat: Damage and participation
+  survival: Survival
+  map: Map involvement
+  objectives: Objectives and towers
+  utility: Vision and team utility
+  scope: Report range
+  fullGame: Full match
+  early: Lane phase (0–14 min)
+  middle: Mid game (14–25 min)
+  late: Late game (after 25 min)
+  scopeHelp: The range links opponent gains, events and charts. Gains use recorded samples only; missing time is not extrapolated.
+  opponent: Lane opponent
+  noOpponent: A unique lane opponent could not be reliably identified.
+  economyCurve: Team gold timeline
+  bookmarks: Match bookmarks
+  noBookmarks: No bookmarks in this match. Automatic review still works.
+  bookmarkUncertain: Reliable game time was unavailable when recorded
+  source: 'Source {{source}} · Patch {{version}} · Rules {{rules}}'
+  enabled: Automatic archiving
+  export: Export review backup
+  import: Import review backup
+  cacheLimit: Raw data cache limit (MB)
+  usage: '{{count}} matches archived · {{size}} MB raw data'
+  cacheHelp: Older unpinned details are removed first. Summaries, bookmarks and pins are retained.
+  tasks: Import tasks
+  cancel: Cancel
+  resume: Resume
+  follow: Follow and update automatically
+  unfollow: Unfollow
+  statuses:
+    queued: Queued
+    running: Importing
+    paused: Paused
+    completed: Completed
+    failed: Failed
+    cancelled: Cancelled

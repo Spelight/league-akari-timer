@@ -91,7 +91,7 @@ export class SelfUpdateIpcHandlers {
     try {
       const release = await this._controller.checkLatestRelease()
 
-      if (release?.isNew && release.isUpdateSupported) {
+      if (release?.isNew) {
         return { result: 'new-updates' }
       } else {
         return { result: 'no-updates' }

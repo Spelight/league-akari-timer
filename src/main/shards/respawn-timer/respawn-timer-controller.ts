@@ -6,6 +6,7 @@ import { RESPAWN_TIMER_POLL_INTERVAL, type RespawnTimerMainContext } from './con
 export class RespawnTimerController {
   private _timerId: NodeJS.Timeout | null = null
   private _isStarted = false
+  private _controller: AbortController | null = null
 
   constructor(private readonly context: RespawnTimerMainContext) {}
 
@@ -31,10 +32,8 @@ export class RespawnTimerController {
     mobxUtils.reaction(
       () => [leagueClient.data.gameflow.phase, settings.enabled],
       ([phase, enabled]) => {
-        if (phase === 'InProgress') {
-          if (enabled) {
-            this._startRespawnTimerPoll()
-          }
+        if (phase === 'InProgress' && enabled) {
+          this._startRespawnTimerPoll()
         } else {
           runInAction(() => {
             state.info = {
@@ -50,26 +49,37 @@ export class RespawnTimerController {
     )
   }
 
-  private async _queryRespawnTime() {
+  private async _queryRespawnTime(controller: AbortController) {
     const { gameClient, leagueClient, logger, state } = this.context
 
-    if (!leagueClient.data.summoner.me) {
+    const me = leagueClient.data.summoner.me
+    if (!me) {
       logger.warn('Seems like summoner info is not loaded')
       return
     }
 
     try {
-      const playerList = (await gameClient.api.getLiveClientDataPlayerList()).data
+      const playerList = (
+        await gameClient.api.getLiveClientDataPlayerList({
+          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(2000)])
+        })
+      ).data
+      if (
+        controller.signal.aborted ||
+        this._controller !== controller ||
+        leagueClient.data.summoner.me?.puuid !== me.puuid
+      )
+        return
       const self = playerList.find((p) => {
         if (p.riotId) {
-          return p.riotId === riotId(leagueClient.data.summoner.me)
+          return p.riotId === riotId(me)
         }
 
         if (p.summonerName) {
-          return summonerName(p.summonerName) === riotId(leagueClient.data.summoner.me)
+          return summonerName(p.summonerName) === riotId(me)
         }
 
-        return p.summonerName === leagueClient.data.summoner.me?.internalName
+        return p.summonerName === me.internalName
       })
 
       if (self) {
@@ -96,11 +106,18 @@ export class RespawnTimerController {
     this.context.logger.info('Respawn timer polling started')
 
     this._isStarted = true
-    this._queryRespawnTime()
-    this._timerId = setInterval(() => this._queryRespawnTime(), RESPAWN_TIMER_POLL_INTERVAL)
+    const controller = new AbortController()
+    this._controller = controller
+    const poll = async () => {
+      await this._queryRespawnTime(controller)
+      if (!controller.signal.aborted) this._timerId = setTimeout(poll, RESPAWN_TIMER_POLL_INTERVAL)
+    }
+    void poll()
   }
 
   private _stopRespawnTimerPoll() {
+    this._controller?.abort()
+    this._controller = null
     if (!this._isStarted) {
       return
     }
@@ -109,7 +126,7 @@ export class RespawnTimerController {
 
     this._isStarted = false
     if (this._timerId) {
-      clearInterval(this._timerId)
+      clearTimeout(this._timerId)
       this._timerId = null
     }
 
