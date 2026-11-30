@@ -1,5 +1,33 @@
 <template>
+  <!-- Report surface: measured comparisons lead; teal/coral identify the two sides.
+     Existing desktop theme and analysis contracts remain authoritative. No synthetic scores. -->
   <div class="report">
+    <header v-if="player" class="report-hero">
+      <div class="player-identity">
+        <ChampionIcon :champion-id="player.player.championId" class="hero-champion" />
+        <div>
+          <div class="result-line">
+            <strong :class="player.player.win ? 'victory' : 'defeat'">{{
+              t(player.player.win ? 'review.win' : 'review.loss')
+            }}</strong
+            ><span
+              >{{ player.player.role ?? '—' }} · {{ clock(report.dataset.duration * 1000) }}</span
+            >
+          </div>
+          <h2>{{ displayPlayer(player.player) }}</h2>
+          <p>
+            {{ new Date(report.dataset.createdAt).toLocaleString() }} ·
+            {{ report.dataset.gameVersion }}
+          </p>
+        </div>
+      </div>
+      <div class="hero-kda">
+        <strong
+          >{{ player.player.kills }} <span>/</span> {{ player.player.deaths }} <span>/</span>
+          {{ player.player.assists }}</strong
+        ><span>{{ t('review.charts.kda') }}</span>
+      </div>
+    </header>
     <div class="controls">
       <NSelect
         v-model:value="participantId"
@@ -7,19 +35,22 @@
         :options="playerOptions"
         class="player-select"
       />
-      <NSelect
+      <NRadioGroup
         v-model:value="range"
         :aria-label="t('review.scope')"
-        :options="rangeOptions"
         class="range-select"
-      />
+        size="small"
+        ><NRadioButton v-for="option in rangeOptions" :key="option.value" :value="option.value">{{
+          option.label
+        }}</NRadioButton></NRadioGroup
+      >
     </div>
     <NText depth="3">{{ t('review.scopeHelp') }}</NText>
     <NAlert v-if="!report.dataset.baselineEligible" type="info" :show-icon="false">{{
       t('review.notComparable')
     }}</NAlert>
     <template v-if="player">
-      <section aria-labelledby="review-highlights">
+      <section aria-labelledby="review-highlights" class="summary-section">
         <h2 id="review-highlights">{{ t('review.summary') }}</h2>
         <div class="highlights">
           <div v-for="finding in player.highlights" :key="finding.id" class="highlight">
@@ -34,73 +65,84 @@
               "
               >{{ t(`review.${finding.dimension}`) }}</NTag
             >
-            <h3>{{ finding.title }}</h3>
-            <p>{{ finding.description }}</p>
-            <NText depth="3">{{
-              finding.evidence
-                .map(
-                  (item) =>
-                    `${item.label}: ${typeof item.value === 'number' ? number(item.value) : item.value}${item.unit ?? ''}`
-                )
-                .join(' · ')
-            }}</NText>
-            <p v-if="finding.suggestion">{{ finding.suggestion }}</p>
+            <NCollapse
+              ><NCollapseItem :name="finding.id" :title="finding.title">
+                <p>{{ finding.description }}</p>
+                <NText depth="3">{{
+                  finding.evidence
+                    .map(
+                      (item) =>
+                        `${item.label}: ${typeof item.value === 'number' ? number(item.value) : item.value}${item.unit ?? ''}`
+                    )
+                    .join(' · ')
+                }}</NText>
+              </NCollapseItem></NCollapse
+            >
+            <p v-if="finding.suggestion" class="advice">{{ finding.suggestion }}</p>
           </div>
         </div>
         <NText v-if="!player.findings.some((f) => f.kind === 'attention')" depth="3">{{
           t('review.noAttention')
         }}</NText>
       </section>
-      <section>
-        <h2>{{ t('review.opponent') }}</h2>
+      <section class="comparison-section">
+        <div class="section-heading">
+          <h2>{{ t('review.opponent') }}</h2>
+          <span>{{ t(range === 'full' ? 'review.fullGame' : 'review.intervalGain') }}</span>
+        </div>
         <template v-if="player.opponent">
-          <div class="opponent-names">
-            <strong>{{ displayPlayer(player.player) }}</strong
-            ><span> ↔ </span><strong>{{ displayPlayer(player.opponent) }}</strong>
+          <div class="matchup-heading">
+            <div>
+              <ChampionIcon :champion-id="player.player.championId" class="matchup-champion" /><span
+                ><strong class="self-text">{{ displayPlayer(player.player) }}</strong
+                ><small
+                  >{{ player.player.kills }} / {{ player.player.deaths }} /
+                  {{ player.player.assists }}</small
+                ></span
+              >
+            </div>
+            <span class="versus">VS</span>
+            <div class="opponent-identity">
+              <span
+                ><strong class="enemy-text">{{ displayPlayer(player.opponent) }}</strong
+                ><small
+                  >{{ player.opponent.kills }} / {{ player.opponent.deaths }} /
+                  {{ player.opponent.assists }}</small
+                ></span
+              ><ChampionIcon :champion-id="player.opponent.championId" class="matchup-champion" />
+            </div>
           </div>
-          <template v-if="interval">
-            <p>
-              {{
-                t('review.sampledInterval', {
-                  start: clock(interval.start),
-                  end: clock(interval.end)
-                })
-              }}
-            </p>
-            <NTable size="small">
-              <thead>
-                <tr>
-                  <th>{{ t('review.intervalGain') }}</th>
-                  <th>{{ displayPlayer(player.player) }}</th>
-                  <th>{{ displayPlayer(player.opponent) }}</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="metric in frameMetrics" :key="metric">
-                  <td>{{ t(`review.frame.${metric}`) }}</td>
-                  <td>{{ number(interval.delta(player.player.participantId, metric)) }}</td>
-                  <td>{{ number(interval.delta(player.opponent.participantId, metric)) }}</td>
-                </tr>
-              </tbody>
-            </NTable>
-          </template>
+          <ComparisonChart
+            v-if="range === 'full' || interval"
+            :rows="comparisonRows"
+            :self-name="t('review.charts.selectedPlayer')"
+            :opponent-name="t('review.charts.laneOpponent')"
+          />
           <NText v-else depth="3">{{ t('review.noPhaseSamples') }}</NText>
-          <NTable v-if="range === 'full'" :single-line="false" size="small">
-            <thead>
-              <tr>
-                <th>{{ t('review.fullGame') }}</th>
-                <th>{{ displayPlayer(player.player) }}</th>
-                <th>{{ displayPlayer(player.opponent) }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="metric in comparisonMetrics" :key="metric">
-                <td>{{ metricName(metric) }}</td>
-                <td>{{ number(player.player.metrics[metric]) }}</td>
-                <td>{{ number(player.opponent.metrics[metric]) }}</td>
-              </tr>
-            </tbody>
-          </NTable>
+          <p v-if="interval && range !== 'full'" class="section-note">
+            {{
+              t('review.sampledInterval', {
+                start: clock(interval.start),
+                end: clock(interval.end)
+              })
+            }}
+          </p>
+          <NCollapse v-if="range === 'full' && interval" class="detail-collapse"
+            ><NCollapseItem :title="t('review.charts.intervalDetails')" name="interval">
+              <p class="section-note">
+                {{
+                  t('review.sampledInterval', {
+                    start: clock(interval.start),
+                    end: clock(interval.end)
+                  })
+                }}
+              </p>
+              <ComparisonChart
+                :rows="intervalRows"
+                :self-name="t('review.charts.selectedPlayer')"
+                :opponent-name="t('review.charts.laneOpponent')"
+              /> </NCollapseItem
+          ></NCollapse>
         </template>
         <NEmpty v-else :description="t('review.noOpponent')" size="small" />
       </section>
@@ -180,89 +222,40 @@
         <NAlert v-if="player.crossPatch" type="warning" :show-icon="false">{{
           t('review.crossPatch')
         }}</NAlert>
-        <NTable size="small"
-          ><thead>
-            <tr>
-              <th>{{ t('review.fullGame') }}</th>
-              <th>{{ t('review.current') }}</th>
-              <th>{{ t('review.median') }}</th>
-              <th>{{ t('review.middleHalf') }}</th>
-              <th>{{ t('review.recentPrior') }}</th>
-              <th>{{ t('review.sampleCount') }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="item in player.history" :key="item.metric">
-              <td>{{ metricName(item.metric) }}</td>
-              <td>{{ number(item.current) }}</td>
-              <td>{{ number(item.median) }}</td>
-              <td>{{ number(item.lowerQuartile) }} – {{ number(item.upperQuartile) }}</td>
-              <td>{{ number(item.recentMedian) }} / {{ number(item.priorMedian) }}</td>
-              <td>{{ item.count }}</td>
-            </tr>
-          </tbody>
-        </NTable>
+        <HistoryChart :items="player.history" :metrics="comparisonMetrics" />
       </section>
       <section>
         <h2>{{ t('review.economyCurve') }}</h2>
         <NEmpty v-if="goldPoints.length < 2" :description="t('review.unavailable')" size="small" />
         <template v-else>
-          <p>{{ t('review.timelineHelp') }}</p>
-          <NSlider
-            v-model:value="selectedTime"
-            :min="goldPoints[0].time"
-            :max="goldPoints.at(-1)!.time"
-            :step="1000"
-            :format-tooltip="clock"
-            :aria-label="t('review.timelineTime')"
-          />
-          <NText>{{ t('review.selectedTime', { time: clock(selectedTime) }) }}</NText>
-          <p v-if="selectedGoldPoint">
-            {{
-              t('review.sampleGold', {
-                time: clock(selectedGoldPoint.time),
-                gold: number(selectedGoldPoint.gold)
-              })
-            }}
-          </p>
-          <svg
-            viewBox="0 0 800 190"
-            role="img"
-            :aria-label="t('review.economyCurve')"
-            class="gold-chart"
+          <EconomyChart v-model="selectedTime" :points="goldPoints" :events="timelineEvents" />
+          <div class="timeline-events">
+            <h3>{{ t('review.charts.nearbyEvents') }}</h3>
+            <p v-if="!nearbyEvents(selectedTime).length">{{ t('review.noNearbyEvents') }}</p>
+            <div v-for="event in nearbyEvents(selectedTime)" :key="event.id" class="event-row">
+              <span>{{ clock(event.timestamp) }}</span
+              ><span
+                >{{ eventName(event) }} · {{ eventPlayer(event.killerId)
+                }}<template v-if="event.victimId">
+                  → {{ eventPlayer(event.victimId) }}</template
+                ></span
+              >
+            </div>
+          </div>
+          <NCollapse v-if="objectiveEvents.length" class="detail-collapse"
+            ><NCollapseItem name="objectives" :title="t('review.charts.allObjectives')"
+              ><div class="objective-list">
+                <NButton
+                  v-for="event in objectiveEvents"
+                  :key="event.id"
+                  size="small"
+                  secondary
+                  @click="selectedTime = event.timestamp"
+                  >{{ clock(event.timestamp) }} · {{ eventName(event) }}</NButton
+                >
+              </div></NCollapseItem
+            ></NCollapse
           >
-            <line x1="30" y1="95" x2="780" y2="95" stroke="currentColor" opacity="0.3" />
-            <polyline :points="goldPath" fill="none" stroke="currentColor" stroke-width="2" />
-            <line
-              :x1="selectedX"
-              y1="15"
-              :x2="selectedX"
-              y2="170"
-              stroke="currentColor"
-              stroke-dasharray="4 4"
-            />
-            <circle v-for="point in goldPoints" :key="point.time" :cx="point.x" :cy="point.y" r="3">
-              <title>{{ clock(point.time) }}: {{ point.gold }}</title>
-            </circle>
-            <text x="30" y="185" fill="currentColor">{{ clock(goldPoints[0].time) }}</text>
-            <text x="780" y="185" text-anchor="end" fill="currentColor">
-              {{ clock(goldPoints.at(-1)!.time) }}
-            </text>
-          </svg>
-          <div class="event-row" v-for="event in objectiveEvents" :key="event.id">
-            <span>{{ clock(event.timestamp) }}</span
-            ><NButton text @click="selectedTime = event.timestamp">{{ eventName(event) }}</NButton>
-          </div>
-          <p v-if="!nearbyEvents(selectedTime).length">{{ t('review.noNearbyEvents') }}</p>
-          <div v-for="event in nearbyEvents(selectedTime)" :key="event.id" class="event-row">
-            <span>{{ clock(event.timestamp) }}</span
-            ><span
-              >{{ eventName(event) }} · {{ eventPlayer(event.killerId)
-              }}<template v-if="event.victimId">
-                → {{ eventPlayer(event.victimId) }}</template
-              ></span
-            >
-          </div>
         </template>
       </section>
       <section>
@@ -314,7 +307,7 @@
               <p v-for="(evidence, index) in finding.evidence" :key="index">
                 {{ evidence.label }}: {{ evidence.value }} {{ evidence.unit }}
               </p>
-              <p v-if="finding.suggestion">{{ finding.suggestion }}</p>
+              <p v-if="finding.suggestion" class="advice">{{ finding.suggestion }}</p>
               <NText v-if="finding.timestamp !== null" depth="3">{{
                 t('review.replayTime', { time: clock(Math.max(0, finding.timestamp - 15000)) })
               }}</NText>
@@ -341,20 +334,24 @@ import {
   NSelect,
   NText,
   NTag,
-  NTable,
   NEmpty,
   NCollapse,
   NCollapseItem,
   NAlert,
   NDatePicker,
-  NSlider,
-  NButton
+  NButton,
+  NRadioGroup,
+  NRadioButton
 } from 'naive-ui'
 import type { MatchReview, HistoryFilter, ReviewMetric } from '@shared/review/types'
-import { metricDefinitions } from '@shared/review/analysis'
 import { sampleReviewInterval } from '@shared/review/timeline'
 import { useAppCommonStore } from '@renderer-shared/shards/app-common/store'
 import type { ReviewPlayer } from '@shared/review/types'
+import ChampionIcon from '@renderer-shared/components/widgets/ChampionIcon.vue'
+import ComparisonChart from './charts/ComparisonChart.vue'
+import HistoryChart from './charts/HistoryChart.vue'
+import EconomyChart from './charts/EconomyChart.vue'
+import { isPercent, type ComparisonRow } from './charts/model'
 const appCommon = useAppCommonStore()
 const displayPlayer = (player: ReviewPlayer) =>
   appCommon.settings.streamerMode ? `${player.role ?? '?'} #${player.participantId}` : player.name
@@ -384,9 +381,9 @@ const playerOptions = computed(() =>
 )
 const rangeOptions = computed(() => [
   { value: 'full', label: t('review.fullGame') },
-  { value: 'early', label: t('review.early') },
-  { value: 'middle', label: t('review.middle') },
-  { value: 'late', label: t('review.late') }
+  { value: 'early', label: t('review.charts.early') },
+  { value: 'middle', label: t('review.charts.middle') },
+  { value: 'late', label: t('review.charts.late') }
 ])
 const bounds = computed(() =>
   range.value === 'early'
@@ -433,16 +430,43 @@ const objectiveEvents = computed(() =>
     (e) => inRange(e.timestamp) && ['BUILDING_KILL', 'ELITE_MONSTER_KILL'].includes(e.type)
   )
 )
-const comparisonMetrics: ReviewMetric[] = [
-  'csPerMinute',
+const comparisonMetrics = computed<ReviewMetric[]>(() => [
+  player.value?.player.role === 'UTILITY' ? 'controlSeconds' : 'csPerMinute',
   'goldPerMinute',
   'damagePerMinute',
   'killParticipation',
   'deaths',
   'visionPerMinute'
-]
-const metricName = (metric: ReviewMetric) =>
-  metricDefinitions[metric][i18next.language.startsWith('zh') ? 'zh' : 'en']
+])
+const intervalRows = computed<ComparisonRow[]>(() =>
+  frameMetrics.map((metric) => ({
+    key: metric,
+    label: t(`review.frame.${metric}`),
+    self: interval.value?.delta(player.value!.player.participantId, metric) ?? null,
+    opponent: player.value?.opponent
+      ? (interval.value?.delta(player.value.opponent.participantId, metric) ?? null)
+      : null
+  }))
+)
+const comparisonRows = computed<ComparisonRow[]>(() =>
+  range.value !== 'full'
+    ? intervalRows.value
+    : comparisonMetrics.value.map((metric) => ({
+        key: metric,
+        label: t(`review.charts.metrics.${metric}`),
+        self: player.value?.player.metrics[metric] ?? null,
+        opponent: player.value?.opponent?.metrics[metric] ?? null,
+        percent: isPercent(metric),
+        lowerBetter: metric === 'deaths'
+      }))
+)
+const timelineEvents = computed(() =>
+  props.report.dataset.events.filter(
+    (event) =>
+      inRange(event.timestamp) &&
+      ['CHAMPION_KILL', 'BUILDING_KILL', 'ELITE_MONSTER_KILL'].includes(event.type)
+  )
+)
 const number = (value: number | null) =>
   value === null
     ? '—'
@@ -482,31 +506,14 @@ const goldPoints = computed(() => {
         }
       ]
     })
-  const max = Math.max(1, ...points.map((p) => Math.abs(p.gold))),
-    start = points[0]?.time ?? 0,
-    end = points.at(-1)?.time ?? 1
-  return points.map((p) => ({
-    ...p,
-    x: 30 + ((p.time - start) / Math.max(1, end - start)) * 750,
-    y: 95 - (p.gold / max) * 75
-  }))
+  return points
 })
-const goldPath = computed(() => goldPoints.value.map((p) => `${p.x},${p.y}`).join(' '))
-const selectedGoldPoint = computed(() =>
-  goldPoints.value.filter((point) => point.time <= selectedTime.value).at(-1)
-)
-const selectedX = computed(
-  () =>
-    30 +
-    Math.max(
-      0,
-      Math.min(
-        1,
-        (selectedTime.value - (goldPoints.value[0]?.time ?? 0)) /
-          Math.max(1, (goldPoints.value.at(-1)?.time ?? 0) - (goldPoints.value[0]?.time ?? 0))
-      )
-    ) *
-      750
+watch(
+  () => props.report.dataset.key,
+  () => {
+    selectedTime.value = goldPoints.value.at(-1)?.time ?? 0
+  },
+  { immediate: true }
 )
 watch(goldPoints, (points) => {
   if (points.length)
@@ -516,11 +523,100 @@ watch(goldPoints, (points) => {
 
 <style scoped>
 .report {
+  --review-self: #087d72;
+  --review-enemy: #b54759;
+  --review-objective: #947026;
+  --review-surface: var(--la-card-surface-95);
+  --review-muted: color-mix(in srgb, var(--la-color-text-primary) 72%, var(--review-surface));
+  --review-grid: rgb(var(--la-card-border-rgb) / 0.12);
   display: flex;
   flex-direction: column;
   gap: 16px;
   color: var(--la-color-text-primary);
   font-variant-numeric: tabular-nums;
+  line-height: 1.65;
+  min-width: 0;
+}
+:global([data-theme='dark'] .report) {
+  --review-self: #6bd6c4;
+  --review-enemy: #ee9aa6;
+  --review-objective: #d5b875;
+}
+.report-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 8px 0 16px;
+  border-bottom: 1px solid var(--review-grid);
+}
+.player-identity {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-width: 0;
+}
+.player-identity > div {
+  min-width: 0;
+}
+.hero-champion {
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+  flex-shrink: 0;
+}
+.result-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.result-line strong {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.result-line span,
+.player-identity p {
+  color: var(--review-muted);
+  font-size: 12px;
+}
+.player-identity h2 {
+  font-size: 16px;
+  margin: 2px 0;
+  overflow-wrap: anywhere;
+}
+.player-identity p {
+  margin: 0;
+}
+.victory,
+.self-text {
+  color: var(--review-self);
+}
+.defeat,
+.enemy-text {
+  color: var(--review-enemy);
+}
+.hero-kda {
+  display: flex;
+  flex-direction: column;
+  text-align: right;
+  flex-shrink: 0;
+}
+.hero-kda strong {
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.hero-kda strong span {
+  color: var(--review-muted);
+  font-weight: 400;
+  margin: 0 4px;
+  font-size: 20px;
+}
+.hero-kda > span {
+  font-size: 11px;
+  color: var(--review-muted);
 }
 .controls {
   display: flex;
@@ -530,20 +626,27 @@ watch(goldPoints, (points) => {
 }
 .controls > * {
   flex: 1;
-  min-width: 180px;
+  min-width: 150px;
 }
 .controls .player-select {
-  flex: 2;
+  flex: 1;
+  min-width: 180px;
+}
+.controls .range-select {
+  flex: 0 0 auto;
 }
 section {
-  padding-top: 20px;
-  border-top: 1px solid rgb(var(--la-card-border-rgb) / 0.15);
+  padding: 26px 28px;
+  border: 1px solid var(--review-grid);
+  border-radius: 14px;
+  background: var(--review-surface);
+  min-width: 0;
 }
 h2 {
   font-size: 18px;
   font-weight: 600;
   line-height: 1.4;
-  margin: 0 0 16px;
+  margin: 0 0 20px;
 }
 h3 {
   font-size: 14px;
@@ -556,38 +659,157 @@ p {
   line-height: 1.75;
   max-width: 75ch;
 }
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.section-heading h2 {
+  margin: 0;
+}
+.section-heading > span {
+  font-size: 12px;
+  color: var(--review-muted);
+}
+.summary-section {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 4px 0 8px;
+}
 .highlights {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 20px;
-  margin-bottom: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 28px;
+  margin-bottom: 10px;
 }
 .highlight {
-  padding: 16px;
-  background: var(--la-card-muted-surface);
-  border-radius: 6px;
+  min-width: 0;
+  font-size: 13px;
+}
+.highlight :deep(.n-collapse-item__header-main) {
+  font-size: 15px;
+  margin-top: 0;
+}
+.highlight .advice {
+  color: var(--review-self);
+}
+.highlight :deep(.n-text) {
+  font-size: 12px;
+}
+.matchup-heading {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 18px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--review-grid);
+  margin-bottom: 16px;
+}
+.matchup-heading > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.matchup-heading span:not(.versus) {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.matchup-heading strong {
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.matchup-heading small {
+  font-size: 11px;
+  color: var(--review-muted);
+  margin-top: 4px;
+}
+.matchup-champion {
+  width: 42px;
+  height: 42px;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+.opponent-identity {
+  justify-content: flex-end;
+  text-align: right;
+}
+.versus {
+  font-size: 12px;
+  color: var(--review-muted);
+  font-weight: 600;
+}
+.section-note {
+  font-size: 12px;
+  color: var(--review-muted);
+}
+.detail-collapse {
+  margin-top: 24px;
+  padding-top: 14px;
+  border-top: 1px solid var(--review-grid);
 }
 .finding + .finding {
   margin-top: 20px;
   padding-top: 12px;
-  border-top: 1px solid rgb(var(--la-card-border-rgb) / 0.15);
+  border-top: 1px solid var(--review-grid);
 }
 .event-row {
   display: flex;
   gap: 20px;
-  padding: 8px 0;
+  padding: 9px 0;
   line-height: 1.5;
+  font-size: 13px;
 }
-.opponent-names {
-  margin-bottom: 12px;
+.event-row > span:first-child {
+  color: var(--review-muted);
+  flex-shrink: 0;
+}
+.timeline-events {
+  margin-top: 24px;
+  border-top: 1px solid var(--review-grid);
+  padding-top: 6px;
+}
+.timeline-events p {
+  color: var(--review-muted);
+  font-size: 12px;
+}
+.objective-list {
   display: flex;
-  justify-content: space-between;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 10px;
 }
-.gold-chart {
-  display: block;
-  width: 100%;
-  min-height: 180px;
-  color: var(--la-color-link);
+.bookmark + .bookmark {
+  border-top: 1px solid var(--review-grid);
+  margin-top: 12px;
+  padding-top: 12px;
+}
+@media (max-width: 760px) {
+  section {
+    padding: 20px;
+  }
+  .report-hero {
+    align-items: flex-start;
+    gap: 16px;
+  }
+  .hero-kda strong {
+    font-size: 21px;
+  }
+  .hero-champion {
+    width: 56px;
+    height: 56px;
+  }
+  .player-identity {
+    gap: 12px;
+  }
+  .hero-kda strong span {
+    margin: 0;
+  }
 }
 </style>

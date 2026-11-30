@@ -126,3 +126,40 @@ review:
     completed: 已完成
     failed: 导入失败
     cancelled: 已取消
+
+  charts:
+    moreMetrics: 展开全部指标
+    lessMetrics: 收起其他指标
+    radar: 双方对位数据雷达
+    radarHelp: 每轴以双方较大值为外圈，仅比较数值大小，不代表能力评分。
+    metric: 指标
+    lowerBetter: 越少越好
+    pairUnavailable: 缺少双方可比较的数据
+    selectedPlayer: 所选玩家
+    laneOpponent: 对位玩家
+    kda: 击杀 / 阵亡 / 助攻
+    early: 对线期
+    middle: 中期
+    late: 后期
+    intervalDetails: 查看所选时段增量
+    validSamples: '{{count}} 场有效样本'
+    needSamples: 未满 10 场，暂不绘制历史基线
+    historyDescription: '本局 {{current}}，历史中位数 {{median}}，历史中间一半为 {{low}} 至 {{high}}。'
+    goldDifference: 团队经济差
+    recordedTime: 实际采样时间
+    teamAhead: 己方领先
+    teamBehind: 己方落后
+    chartInteraction: 悬停查看 · 点击定位
+    kills: 击杀
+    objectives: 资源
+    samplingNote: 连线连接实际采样点，不代表逐秒数据。
+    nearbyEvents: 此刻附近的事件
+    allObjectives: 查看全部资源与建筑事件
+    metrics:
+      csPerMinute: 分均补刀
+      goldPerMinute: 分均经济
+      damagePerMinute: 分均伤害
+      killParticipation: 参战率
+      deaths: 阵亡
+      visionPerMinute: 分均视野
+      controlSeconds: 控制秒数

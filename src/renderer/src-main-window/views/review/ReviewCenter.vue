@@ -1,6 +1,6 @@
 <template>
   <NScrollbar class="review-scroll">
-    <main class="review-center">
+    <main class="review-center" :class="{ 'report-mode': tab === 'report' }">
       <header>
         <div>
           <h1>{{ t('review.title') }}</h1>
@@ -383,6 +383,18 @@ onScopeDispose(() => {
   max-width: 1100px;
   margin: 0 auto;
   color: var(--la-color-text-primary);
+}
+.report-mode header {
+  margin-bottom: 10px;
+}
+.report-mode header h1 {
+  font-size: 22px;
+}
+.report-mode header p {
+  display: none;
+}
+.report-mode .toolbar {
+  margin: 8px 0 14px;
 }
 .shortcut-button {
   margin-left: 12px;

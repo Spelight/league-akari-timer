@@ -129,3 +129,41 @@ review:
     completed: Completed
     failed: Failed
     cancelled: Cancelled
+
+  charts:
+    moreMetrics: Show all metrics
+    lessMetrics: Show key metrics
+    radar: Lane opponent comparison radar
+    radarHelp: Each axis uses the larger measured value as its outer edge. This is a comparison, not a performance score.
+    metric: Metric
+    lowerBetter: Lower is better
+    pairUnavailable: Comparable data is missing
+    selectedPlayer: Selected player
+    laneOpponent: Lane opponent
+    kda: Kills / deaths / assists
+    early: Lane phase
+    middle: Mid game
+    late: Late game
+    intervalDetails: View gains in the selected interval
+    validSamples_one: '{{count}} valid match'
+    validSamples_other: '{{count}} valid matches'
+    needSamples: Fewer than 10 matches; no historical baseline yet
+    historyDescription: 'This match {{current}}, historical median {{median}}, historical middle half {{low}} to {{high}}.'
+    goldDifference: Team gold difference
+    recordedTime: Recorded sample time
+    teamAhead: Your team ahead
+    teamBehind: Your team behind
+    chartInteraction: Hover to inspect · Click to select
+    kills: Kills
+    objectives: Objectives
+    samplingNote: Lines connect recorded samples, not second-by-second data.
+    nearbyEvents: Events near this moment
+    allObjectives: View all objectives and structures
+    metrics:
+      csPerMinute: CS/min
+      goldPerMinute: Gold/min
+      damagePerMinute: Damage/min
+      killParticipation: Participation
+      deaths: Deaths
+      visionPerMinute: Vision/min
+      controlSeconds: CC seconds
