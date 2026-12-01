@@ -13,7 +13,7 @@ const router = createRouter({
     {
       name: 'review',
       path: '/review',
-      component: () => import('@main-window/views/review/ReviewCenter.vue')
+      redirect: { name: 'player-tabs' }
     },
     {
       path: '/',

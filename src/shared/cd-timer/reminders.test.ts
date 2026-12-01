@@ -43,3 +43,41 @@ it('obeys disabled and spell scope independently of chat reporting', () => {
   expect(tracker.sample([entry, ignite], 1500, 285, { ...settings, enabled: false })).toEqual([])
   expect(tracker.sample([entry, ignite], 2000, 300, settings).map((e) => e.id)).toEqual(['ad-f'])
 })
+it('reminds for a local countdown when game time has never been available', () => {
+  const tracker = new TimerReminderTracker()
+  const local = { ...entry, timer: { ...entry.timer, gameTimestamp: null } }
+  tracker.sample([local], 284000, null, settings)
+  expect(tracker.sample([local], 285000, null, settings).map((r) => r.kind)).toEqual(['soon'])
+  for (let now = 286000; now < 300000; now += 1000) tracker.sample([local], now, null, settings)
+  expect(tracker.sample([local], 300000, null, settings).map((r) => r.kind)).toEqual(['ready'])
+  expect(tracker.sample([local], 300250, null, settings)).toEqual([])
+})
+it('does not emit false alerts or replay missed thresholds across live clock outages', () => {
+  const tracker = new TimerReminderTracker()
+  tracker.sample([entry], 284000, 284, settings)
+  expect(tracker.sample([entry], 300001, null, settings)).toEqual([])
+  expect(tracker.sample([entry], 301000, 286, settings)).toEqual([])
+  expect(tracker.sample([entry], 302000, 300, settings).map((r) => r.kind)).toEqual(['ready'])
+})
+it('does not replay local alerts after sleep or emit alerts for count-up timers', () => {
+  const tracker = new TimerReminderTracker()
+  const local = { ...entry, timer: { ...entry.timer, gameTimestamp: null } }
+  tracker.sample([local], 284000, null, settings)
+  expect(tracker.sample([local], 305000, null, settings)).toEqual([])
+  tracker.reset()
+  const countup = { ...local, timer: { ...local.timer, type: 'countup' as const } }
+  tracker.sample([countup], 299000, null, settings)
+  expect(tracker.sample([countup], 300000, null, settings)).toEqual([])
+})
+it('merges simultaneous eligible timers and does not alert after cancellation', () => {
+  const tracker = new TimerReminderTracker()
+  const second = { ...entry, id: 'sup-d', label: 'sup', slot: 'd' as const, spellId: 14 }
+  const all = { ...settings, scope: 'summoner' as const }
+  tracker.sample([entry, second], 1000, 284, all)
+  expect(tracker.sample([entry, second], 1500, 285, all).map((r) => r.id)).toEqual([
+    'ad-f',
+    'sup-d'
+  ])
+  tracker.cancel(entry.id)
+  expect(tracker.sample([second], 2000, 300, all).map((r) => r.id)).toEqual(['sup-d'])
+})

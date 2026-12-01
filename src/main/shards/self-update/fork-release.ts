@@ -42,7 +42,9 @@ export function resolveForkRelease(
   currentVersion: string
 ): SelfUpdateReleaseInfo | null {
   const release = releases
-    .filter((r) => !r.draft && valid(r.tag_name.replace(/^v/, '')))
+    .filter(
+      (r) => !r.draft && valid(r.tag_name.replace(/^v/, '')) && !r.tag_name.includes('.review.')
+    )
     .sort((a, b) => rcompare(a.tag_name.replace(/^v/, ''), b.tag_name.replace(/^v/, '')))[0]
   if (!release || !valid(currentVersion)) return null
   return resolveSelfUpdateReleaseInfo(

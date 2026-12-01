@@ -60,10 +60,7 @@ import {
   Flash20Filled as Flash20FilledIcon,
   Games24Filled as Games24FilledIcon
 } from '@vicons/fluent'
-import {
-  AnalyticsRound as AnalyticsRoundIcon,
-  HistoryRound as HistoryRoundIcon
-} from '@vicons/material'
+import { AnalyticsRound as AnalyticsRoundIcon } from '@vicons/material'
 import { useTranslation } from 'i18next-vue'
 import { NIcon } from 'naive-ui'
 import {
@@ -174,7 +171,6 @@ watch(
 const currentMenu = ref('match-history')
 const menu = computed(() => {
   return [
-    { key: 'review', icon: renderIcon(HistoryRoundIcon), name: t('review.title') },
     {
       key: 'player-tabs',
       icon: renderIcon(AnalyticsRoundIcon),

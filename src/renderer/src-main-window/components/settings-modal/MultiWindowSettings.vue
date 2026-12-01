@@ -289,6 +289,76 @@
           <TimerReportSettings />
         </SettingsRow>
         <SettingsRow
+          setting-id="multi-window.cd-timer.reminders"
+          :label="t('cdTimer.reminders.enabled')"
+          :label-description="t('cdTimer.reminders.description')"
+          :label-width="400"
+        >
+          <NSwitch
+            size="small"
+            :value="ctws.settings.remindersEnabled"
+            @update:value="(value) => wm.cdTimerWindow.setReminder('remindersEnabled', value)"
+          />
+        </SettingsRow>
+        <SettingsRow
+          setting-id="multi-window.cd-timer.reminder-scope"
+          :label="t('cdTimer.reminders.scope')"
+          :label-description="t('cdTimer.reminders.scopeHelp')"
+          :label-width="400"
+        >
+          <NRadioGroup
+            size="small"
+            :value="ctws.settings.reminderScope"
+            :disabled="!ctws.settings.remindersEnabled"
+            @update:value="(value) => wm.cdTimerWindow.setReminder('reminderScope', value)"
+          >
+            <NRadio value="flash">{{ t('cdTimer.window.reportOptions.flash') }}</NRadio>
+            <NRadio value="summoner">{{ t('cdTimer.window.reportOptions.summoner') }}</NRadio>
+          </NRadioGroup>
+        </SettingsRow>
+        <SettingsRow
+          setting-id="multi-window.cd-timer.reminder-lead"
+          :label="t('cdTimer.reminders.lead')"
+          :label-description="t('cdTimer.reminders.leadHelp')"
+          :label-width="400"
+        >
+          <NInputNumber
+            size="small"
+            style="width: 120px"
+            :value="ctws.settings.reminderLeadSeconds"
+            :min="1"
+            :max="60"
+            :precision="0"
+            :disabled="!ctws.settings.remindersEnabled"
+            @update:value="
+              (value) =>
+                value !== null && wm.cdTimerWindow.setReminder('reminderLeadSeconds', value)
+            "
+          />
+        </SettingsRow>
+        <SettingsRow
+          setting-id="multi-window.cd-timer.reminder-sound"
+          :label="t('cdTimer.reminders.sound')"
+          :label-width="400"
+        >
+          <NSwitch
+            size="small"
+            :value="ctws.settings.reminderSound"
+            :disabled="!ctws.settings.remindersEnabled"
+            @update:value="(value) => wm.cdTimerWindow.setReminder('reminderSound', value)"
+          />
+        </SettingsRow>
+        <SettingsRow
+          setting-id="multi-window.cd-timer.reminder-preview"
+          :label="t('cdTimer.reminders.preview')"
+          :label-description="t('cdTimer.reminders.previewHelp')"
+          :label-width="400"
+        >
+          <NButton size="small" :loading="previewingReminder" @click="previewReminder">{{
+            t('cdTimer.reminders.preview')
+          }}</NButton>
+        </SettingsRow>
+        <SettingsRow
           setting-id="multi-window.cd-timer.reverse-adjustment"
           :disabled="!as.nativeSupport.nativeInput.available"
           :label="t('settings.multiWindow.cdTimerWindow.reverseAdjustmentDirection.label')"
@@ -350,7 +420,18 @@ import {
 } from '@renderer-shared/shards/window-manager/store'
 import { Window24Filled as Window24FilledIcon } from '@vicons/fluent'
 import { TranslationComponent, useTranslation } from 'i18next-vue'
-import { NButton, NIcon, NRadio, NRadioGroup, NScrollbar, NSlider, NSwitch } from 'naive-ui'
+import {
+  NButton,
+  NIcon,
+  NInputNumber,
+  NRadio,
+  NRadioGroup,
+  NScrollbar,
+  NSlider,
+  NSwitch,
+  useMessage
+} from 'naive-ui'
+import { ref } from 'vue'
 
 import ShortcutSelector from '@main-window/components/ShortcutSelector.vue'
 import TimerReportSettings from '@renderer-shared/components/cd-timer/TimerReportSettings.vue'
@@ -364,4 +445,16 @@ const ogws = useOngoingGameWindowStore()
 const ctws = useCdTimerWindowStore()
 
 const wm = useInstance(WindowManagerRenderer)
+const message = useMessage()
+const previewingReminder = ref(false)
+async function previewReminder() {
+  previewingReminder.value = true
+  try {
+    await wm.cdTimerWindow.previewReminder()
+  } catch {
+    message.error(t('cdTimer.reminders.previewFailed'))
+  } finally {
+    previewingReminder.value = false
+  }
+}
 </script>

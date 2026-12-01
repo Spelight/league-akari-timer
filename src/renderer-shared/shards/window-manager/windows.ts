@@ -196,6 +196,9 @@ export class AkariCdTimerWindow extends BaseAkariWindowRenderer<
   >(key: K, value: ReturnType<typeof useCdTimerWindowStore>['settings'][K]) {
     return this._context.setting.set(MAIN_SHARD_NAMESPACE_CD_TIMER_WINDOW, key, value)
   }
+  previewReminder() {
+    return this._context.ipc.call(MAIN_SHARD_NAMESPACE_CD_TIMER_WINDOW, 'previewReminder')
+  }
 
   setReverseAdjustmentDirection(value: boolean) {
     return this._context.setting.set(

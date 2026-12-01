@@ -543,6 +543,19 @@ const targetDefinitions = [
     labelKey: 'settings.multiWindow.cdTimerWindow.reverseAdjustmentDirection.label',
     descriptionKey: 'settings.multiWindow.cdTimerWindow.reverseAdjustmentDirection.description'
   },
+  ...[
+    ['reminders', 'enabled', 'description'],
+    ['reminder-scope', 'scope', 'scopeHelp'],
+    ['reminder-lead', 'lead', 'leadHelp'],
+    ['reminder-sound', 'sound', undefined],
+    ['reminder-preview', 'preview', 'previewHelp']
+  ].map(([id, label, description]) => ({
+    id: `multi-window.cd-timer.${id}`,
+    route: { tab: 'multi-window' as const },
+    parentId: 'multi-window.cd-timer',
+    labelKey: `cdTimer.reminders.${label}`,
+    descriptionKey: description ? `cdTimer.reminders.${description}` : undefined
+  })),
   {
     id: 'misc.respawn-timer',
     route: { tab: 'misc' },

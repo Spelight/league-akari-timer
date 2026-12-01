@@ -1,4 +1,15 @@
 cdTimer:
+  reminders:
+    enabled: 技能到点提醒
+    description: 手动倒计时即将结束及转好时显示提示条，不抢焦点；隐藏计时器仍可提醒。正计时不触发提醒。
+    scope: 提醒技能范围
+    scopeHelp: 与右键聊天发送范围分别保存，默认仅提醒闪现。
+    lead: 提前提醒秒数
+    leadHelp: 默认提前 15 秒，并在倒计时结束时再提醒一次。
+    sound: 提醒声音
+    preview: 测试提醒
+    previewHelp: 显示 5 秒示例提示，声音遵循当前设置；不会发送聊天或开启计时。
+    previewFailed: 无法显示提醒，请重试或查看应用日志。
   window:
     reportKinds: 右键发送范围
     reportHelp: 可多选；召唤师技能包含闪现，不会重复发送。全部取消后不发送。

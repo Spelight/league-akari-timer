@@ -71,17 +71,6 @@ useIntervalFn(() => {
 const currentGameTime = computed(() => gameTimeNow(ctws.liveData, now.value))
 const timers = computed(() => ctws.timers)
 const lastMessage = ref('')
-wm.cdTimerWindow.onTimerReminder((reminders) => {
-  message.info(
-    reminders
-      .map(
-        (r) =>
-          `${r.label} ${r.slot} · ${t(r.kind === 'ready' ? 'review.timerReady' : 'review.timerSoon', { seconds: ctws.settings.reminderLeadSeconds })}`
-      )
-      .join(' / '),
-    { duration: 5000 }
-  )
-})
 const rosterSnapshot = shallowRef<TimerLiveData | null>(ctws.liveData)
 const manualPositions = shallowReactive<Record<string, string>>({})
 const lcuItems = computed<TimerRow[]>(() => {

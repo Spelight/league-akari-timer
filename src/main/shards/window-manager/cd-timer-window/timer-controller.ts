@@ -6,11 +6,11 @@ import {
   timerBaseTimestamp
 } from '@shared/cd-timer'
 import { TimerReminderTracker } from '@shared/cd-timer/reminders'
-import { Notification } from 'electron'
 import { z } from 'zod'
 
 import type { WindowManagerMainContext } from '../context'
 import type { CdTimerWindowSettings, CdTimerWindowState } from './state'
+import { CdTimerReminderController } from './reminder-controller'
 
 const rowSchema = z.object({
   id: z.string().min(1).max(200),
@@ -22,6 +22,7 @@ const rowSchema = z.object({
 })
 export class CdTimerController {
   private readonly _reminders = new TimerReminderTracker()
+  private readonly _reminderOverlay: CdTimerReminderController
   private readonly _rows = new Map<string, { row: TimerRow; slot: 'd' | 'f' }>()
   private _clock: ReturnType<typeof setInterval> | null = null
   private readonly _disposers: (() => void)[] = []
@@ -30,9 +31,14 @@ export class CdTimerController {
     private readonly _namespace: string,
     private readonly _state: CdTimerWindowState,
     private readonly _settings: CdTimerWindowSettings
-  ) {}
+  ) {
+    this._reminderOverlay = new CdTimerReminderController(_context, _state, _settings)
+  }
   start() {
     const { ipc, mobxUtils, leagueClient, gameClient } = this._context
+    ipc.onCall(this._namespace, 'previewReminder', () =>
+      this._reminderOverlay.show([{ id: 'preview', label: 'ad', slot: 'f', kind: 'ready' }], true)
+    )
     ipc.onCall(this._namespace, 'toggleTimer', (_, row, slot) =>
       this._toggle(rowSchema.parse(row), z.enum(['d', 'f']).parse(slot))
     )
@@ -59,6 +65,15 @@ export class CdTimerController {
           this._state.setTimers({})
           this._rows.clear()
           this._reminders.reset()
+          this._reminderOverlay.clear()
+        }
+      )
+    )
+    this._disposers.push(
+      mobxUtils.reaction(
+        () => this._settings.remindersEnabled,
+        (enabled) => {
+          if (!enabled) this._reminderOverlay.clear()
         }
       )
     )
@@ -163,24 +178,12 @@ export class CdTimerController {
     )
     if (!reminders.length) return
     this._context.ipc.sendEvent(this._namespace, 'timer-reminder', reminders)
-    if (Notification.isSupported()) {
-      const zh = this._context.appCommon.settings.locale.startsWith('zh')
-      new Notification({
-        title: zh ? '技能计时提醒' : 'Cooldown reminder',
-        body: reminders
-          .map(
-            (r) =>
-              `${r.label} ${r.slot} · ${r.kind === 'ready' ? (zh ? '计时已到' : 'timer complete') : zh ? `约 ${this._settings.reminderLeadSeconds} 秒` : `about ${this._settings.reminderLeadSeconds}s`}`
-          )
-          .join('\n'),
-        silent: !this._settings.reminderSound,
-        timeoutType: 'default'
-      }).show()
-    }
+    void this._reminderOverlay.show(reminders)
   }
   dispose() {
     if (this._clock) clearInterval(this._clock)
     this._disposers.forEach((dispose) => dispose())
     this._reminders.reset()
+    this._reminderOverlay.dispose()
   }
 }

@@ -1,12 +1,12 @@
-# League Akari Timer & Review
+# League Akari Timer
 
-**英雄联盟技能计时、快捷报时与本地自动复盘。**
+**英雄联盟技能计时、快捷报时与技能到点提醒。**
 
 基于 [LeagueAkari/LeagueAkari](https://github.com/LeagueAkari/LeagueAkari) 的 Windows 计时器改版，由 [Spelight](https://github.com/Spelight) 维护。开局读取敌方技能，手动点击记录施放时间，再把预计转好时间发到队伍聊天。
 
 这是一个已有开源项目上的功能扩展作品。Electron 应用框架、LCU 接入、原生输入模块和其他客户端功能来自上游；本 fork 主要实现计时器的数据接入、排序、时间换算、鼠标交互及批量报时。实现过程使用了 AI 编程辅助。
 
-升级前基线资料：[完整功能说明](docs/releases/20261129-baseline-features.md) · [备份恢复指南](docs/releases/20261129-baseline-restore.md)。这两份文档记录升级前版本。新版请阅读[复盘版完整增量说明](docs/releases/20261130-review-features.md)与[升级验证记录](docs/releases/20261130-review-validation.md)。
+升级前基线资料：[完整功能说明](docs/releases/20261129-baseline-features.md) · [备份恢复指南](docs/releases/20261129-baseline-restore.md)。日常计时器版已移除复盘中心，详见[本次更新说明](docs/releases/20261201-timer-standard.md)。带复盘功能的旧版固定保留为[复盘特别版 Release](https://github.com/Spelight/league-akari-timer/releases/tag/v1.5.3-beta.review.20261130.3)。
 
 [下载 Windows 预览版](https://github.com/Spelight/league-akari-timer/releases) · [实现说明](docs/timer/implementation.md) · [验证与限制](docs/timer/validation.md) · [软件审查与功能建议](docs/reviews/2026-11-29.md) · [上游 README](docs/UPSTREAM_README.md)
 
@@ -17,13 +17,15 @@
 
 左图是运行包的实际技能窗口；右图是使用模拟数据和占位技能图标的组件演示，用于展示倒计时和发送范围设置。
 
-## 本地自动复盘
+## 技能到点提醒
 
-- 对局自动归档、十人报告、七个维度与实际事件证据，无 AI、无必填笔记。
-- 双方雷达与对比条、历史分布图、可定位的团队经济与事件曲线；[图表更新说明](docs/releases/20261130-review-charts.md)。
-- 分时段对位、个人同英雄/位置历史，五场训练关注点。
-- `Ctrl+Alt+M` 游戏内书签；可关闭的技能到点提醒，默认无声音。
-- 按服务器隔离的本地数据、后台导入、收藏、流式备份与事务恢复。
+- 在「设置 → 窗口管理 → 计时器」开关提醒、选择闪现或全部召唤师技能、设置提前秒数与声音。
+- 默认提前 15 秒及转好时提醒，声音默认关闭；与聊天发送范围独立。
+- 独立提示条不抢焦点、鼠标可穿透，隐藏计时器也能显示；可点击「测试提醒」预览。
+- 无实时游戏时间时，本地开始的倒计时仍能提醒；已使用游戏时钟的计时在时钟断开时暂停提醒，恢复后不补发过期提示。
+- 仅提醒手动开启的倒计时，不自动识别施放，不发送聊天。正计时不触发提醒。
+
+日常版不再运行复盘归档、报告分析、历史导入和书签快捷键。已有复盘记录保留在数据库中，使用特别版可继续访问；两版不可同时运行。
 
 ## 计时器功能
 

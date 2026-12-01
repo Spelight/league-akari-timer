@@ -27,7 +27,6 @@ import { NetworkMain } from '@main/shards/network'
 import { OngoingGameMain } from '@main/shards/ongoing-game'
 import { RendererDebugMain } from '@main/shards/renderer-debug'
 import { RespawnTimerMain } from '@main/shards/respawn-timer'
-import { ReviewMain } from '@main/shards/review'
 import { RiotClientMain } from '@main/shards/riot-client'
 import { SavedPlayerMain } from '@main/shards/saved-player'
 import { SelfUpdateMain } from '@main/shards/self-update'
@@ -347,7 +346,6 @@ export function bootstrap() {
     manager.use(SavedPlayerMain)
     manager.use(SgpMain)
     manager.use(StatisticsMain)
-    manager.use(ReviewMain)
 
     // other
     manager.use(ExtraAssetsMain)

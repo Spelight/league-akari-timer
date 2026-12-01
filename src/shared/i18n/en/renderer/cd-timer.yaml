@@ -1,4 +1,15 @@
 cdTimer:
+  reminders:
+    enabled: Cooldown reminders
+    description: Show a non-focusing overlay before and at the end of manual countdowns, even when the timer window is hidden. Count-up timers do not trigger reminders.
+    scope: Reminder scope
+    scopeHelp: Saved separately from chat reporting. Defaults to Flash only.
+    lead: Advance reminder seconds
+    leadHelp: Remind 15 seconds before completion by default, then once when the timer finishes.
+    sound: Reminder sound
+    preview: Test reminder
+    previewHelp: Show an example for 5 seconds using the current sound setting. Does not send chat or start a timer.
+    previewFailed: Unable to display the reminder. Retry or check the application log.
   window:
     reportKinds: Right-click reports
     reportHelp: Choose any combination. Summoner spells include Flash without duplicates. Clear all to disable reporting.
