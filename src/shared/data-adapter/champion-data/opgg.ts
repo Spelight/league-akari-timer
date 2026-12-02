@@ -5,6 +5,7 @@ import type {
   OpggBuildPickItem,
   OpggChampionAverageStats,
   OpggChampionBuildResponse,
+  OpggMayhemPageBuild,
   OpggChampionCounter,
   OpggChampionItem,
   OpggChampionPosition,
@@ -193,7 +194,9 @@ export function adaptOpggChampionDetails(
   const selectedPosition = findPosition(data.summary.positions, options.position)
   const counters = data.counters ?? selectedPosition?.counters ?? []
   const runeBuilds = data.runes ?? data.rune_pages?.flatMap((page) => page.builds) ?? []
+  // Mayhem build support belongs to the page adapter, never to an ordinary API response.
   const supports = (feature: Parameters<typeof supportsChampionDataFeature>[2]) =>
+    (options.mode !== 'aram_mayhem' || feature === 'champion-augments') &&
     supportsChampionDataFeature('opgg', options.mode, feature)
 
   return {
@@ -368,27 +371,41 @@ export function adaptOpggMayhemDetails(
   tierItem: OpggAramMayhemTierItem,
   augmentsResponse: OpggAramMayhemChampionAugmentsResponse,
   options: Omit<OpggAdapterOptions, 'mode'>,
-  buildResponse?: OpggChampionBuildResponse
+  build?: OpggMayhemPageBuild
 ): ChampionDataDetails {
   const overview = adaptOpggMayhemOverview({ data: [tierItem] }, options)
-  const reference = buildResponse
-    ? adaptOpggChampionDetails(buildResponse, { mode: 'aram', position: 'none' })
-    : undefined
-  if (reference && reference.championId !== tierItem.champion_id) {
-    throw new Error('ARAM build reference does not match the requested champion')
+  if (build && build.championId !== tierItem.champion_id) {
+    throw new Error('Mayhem page does not match the requested champion')
   }
   return {
-    metadata: overview.metadata,
-    ...(reference ? { buildReference: reference.metadata } : {}),
+    metadata: { ...overview.metadata, patch: build?.patch ?? null },
+    ...(build ? { recommendationUrl: build.url } : {}),
     championId: tierItem.champion_id,
     summary: overview.sections.champions[0],
     sections: {
       augments: adaptOpggMayhemAugments(augmentsResponse),
-      ...(reference
+      ...(build
         ? {
-            summonerSpells: reference.sections.summonerSpells,
-            abilityBuilds: reference.sections.abilityBuilds,
-            itemBuilds: reference.sections.itemBuilds
+            summonerSpells: build.summonerSpells.map((spellIds) => ({
+              spellIds,
+              performance: recommendationPerformance({})
+            })),
+            abilityBuilds: [
+              {
+                abilityPriority: build.abilityPriority,
+                levelOrder: build.levelOrder,
+                performance: recommendationPerformance({})
+              }
+            ],
+            itemBuilds: (['starting', 'boots', 'core'] as const).map((slot) => ({
+              slot,
+              options: (slot === 'starting'
+                ? build.startingItems
+                : slot === 'boots'
+                  ? build.boots
+                  : build.coreItems
+              ).map((itemIds) => ({ itemIds, performance: recommendationPerformance({}) }))
+            }))
           }
         : {})
     }

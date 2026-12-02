@@ -10,7 +10,7 @@
 
 [下载 Windows 预览版](https://github.com/Spelight/league-akari-timer/releases) · [实现说明](docs/timer/implementation.md) · [验证与限制](docs/timer/validation.md) · [软件审查与功能建议](docs/reviews/2026-11-29.md) · [上游 README](docs/UPSTREAM_README.md)
 
-最新修复：[海克斯大乱斗出装与技能参考](docs/releases/20261202-opgg-mayhem.md)。OP.GG 窗口保留海克斯强化推荐，补充带来源标注的普通大乱斗出装、召唤师技能与加点参考，支持手动应用。
+最新修复：[海克斯大乱斗出装与技能推荐](docs/releases/20261202-opgg-mayhem.md)。OP.GG 窗口现直接读取海克斯大乱斗官网页面的出装、召唤师技能与加点，保留专属强化推荐，支持手动应用。页面未公开的统计不显示。
 
 <p>
   <img src="docs/timer/images/timer-window.png" width="240" alt="实际计时器窗口，五行圆圈标记 T、J、M、A、S，右侧显示 D、F 技能" />

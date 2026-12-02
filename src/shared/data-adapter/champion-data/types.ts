@@ -121,8 +121,8 @@ export interface ChampionDataOverview {
 
 export interface ChampionDataDetails {
   metadata: ChampionDataMetadata
-  /** Ordinary ARAM recommendations shown separately from Mayhem-specific statistics. */
-  buildReference?: ChampionDataMetadata
+  /** Public recommendation page, when the provider does not publish build statistics. */
+  recommendationUrl?: string
   championId: number
   summary: ChampionOverviewItem
   sections: {

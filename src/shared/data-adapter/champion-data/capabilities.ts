@@ -42,7 +42,14 @@ export const CHAMPION_DATA_CAPABILITIES: Readonly<
     {
       mode: 'aram_mayhem',
       filters: [],
-      features: ['champion-overview', 'champion-summary', 'champion-augments']
+      features: [
+        'champion-overview',
+        'champion-summary',
+        'champion-augments',
+        'summoner-spells',
+        'ability-builds',
+        'item-builds'
+      ]
     },
     {
       mode: 'arena',

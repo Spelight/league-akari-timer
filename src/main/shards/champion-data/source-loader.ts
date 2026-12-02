@@ -140,22 +140,19 @@ export class ChampionDataMainSourceLoader implements ChampionDataSourceLoader {
       const [tiers, augments, build] = await Promise.allSettled([
         this._opggApi.getAramMayhemTiers(options),
         this._opggApi.getAramMayhemChampionAugments(championId, options),
-        this._opggApi.getChampion('global', 'aram', championId, 'none', {
-          tier: 'all',
-          signal: options.signal
-        })
+        this._opggApi.getAramMayhemBuild(championId, options)
       ])
       options.signal?.throwIfAborted()
       if (tiers.status === 'rejected') throw tiers.reason
       this._logPartialFailure('OP.GG Mayhem augments', augments)
-      this._logPartialFailure('OP.GG ARAM build reference', build)
+      this._logPartialFailure('OP.GG Mayhem page recommendations', build)
       const tierItem = tiers.value.data.data.find((item) => item.champion_id === championId)
       return tierItem
         ? adaptOpggMayhemDetails(
             tierItem,
             augments.status === 'fulfilled' ? augments.value.data : { data: [] },
             { dataDate: null },
-            build.status === 'fulfilled' ? build.value.data : undefined
+            build.status === 'fulfilled' ? build.value : undefined
           )
         : null
     }

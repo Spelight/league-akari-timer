@@ -246,10 +246,15 @@ export function useLoadout() {
       if (champion.data.starter_items && champion.data.starter_items.length) {
         champion.data.starter_items.slice(0, 3).forEach((s: any, i: number) => {
           itemGroups.push({
-            title: t('opgg.champion.starterItem', {
-              index: i + 1,
-              pickRate: (s.pick_rate * 100).toFixed(2)
-            }),
+            title: t(
+              champion.meta.mayhem_build_url
+                ? 'opgg.champion.starterItemRecommendation'
+                : 'opgg.champion.starterItem',
+              {
+                index: i + 1,
+                pickRate: (s.pick_rate * 100).toFixed(2)
+              }
+            ),
             items: s.ids
           })
         })
@@ -257,7 +262,9 @@ export function useLoadout() {
 
       if (champion.data.boots && champion.data.boots.length) {
         itemGroups.push({
-          title: t('opgg.champion.bootsDesc'),
+          title: t(
+            champion.meta.mayhem_build_url ? 'opgg.champion.boots' : 'opgg.champion.bootsDesc'
+          ),
           items: champion.data.boots.reduce((acc: number[], cur: any) => {
             acc.push(...cur.ids)
             return acc
@@ -279,10 +286,15 @@ export function useLoadout() {
       if (champion.data.core_items && champion.data.core_items.length) {
         champion.data.core_items.slice(0, 4).forEach((s: any, i: number) => {
           itemGroups.push({
-            title: t('opgg.champion.coreItem', {
-              index: i + 1,
-              pickRate: (s.pick_rate * 100).toFixed(2)
-            }),
+            title: t(
+              champion.meta.mayhem_build_url
+                ? 'opgg.champion.coreItemRecommendation'
+                : 'opgg.champion.coreItem',
+              {
+                index: i + 1,
+                pickRate: (s.pick_rate * 100).toFixed(2)
+              }
+            ),
             items: s.ids
           })
         })

@@ -141,9 +141,11 @@ opgg:
     sessionChampions:
       title: 本局英雄
   champion:
-    mayhemBuildReferenceTitle: 出装与技能参考 · 普通大乱斗
-    mayhemBuildReference: '以下出装、召唤师技能和加点来自 OP.GG 普通大乱斗 {{version}}，胜率、登场率及场次也属于普通大乱斗。请结合本局海克斯强化调整；方案仅手动应用。上方强化推荐仍为海克斯大乱斗专属数据。'
-    mayhemBuildUnavailable: 普通大乱斗参考方案暂未加载成功。可点击刷新重试，海克斯强化推荐不受影响。
+    starterItemRecommendation: '出门装 {{index}}'
+    coreItemRecommendation: '核心装备 {{index}}'
+    mayhemBuildTitle: 'OP.GG 海克斯大乱斗推荐'
+    mayhemBuildSource: '出装、召唤师技能与加点与 OP.GG 海克斯大乱斗 {{version}} 页面一致，按官网推荐顺序展示。官网未展示的统计不显示；请结合本局强化选择。'
+    mayhemBuildUnavailable: '海克斯大乱斗出装页面暂未加载成功，请刷新重试。已加载的强化推荐仍可查看。'
     boots: 鞋子
     adorableRabi: 兔兔好可爱
     avgPlace: 平均排名

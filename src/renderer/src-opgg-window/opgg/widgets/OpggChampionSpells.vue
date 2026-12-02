@@ -24,7 +24,10 @@
         <SummonerSpellDisplay :size="28" :spell-id="spell" v-for="spell of s.ids" />
       </div>
       <div class="desc flex flex-1 items-center justify-end">
-        <div class="pick flex min-w-19 flex-col items-center">
+        <div
+          v-if="!champion.meta.mayhem_build_url"
+          class="pick flex min-w-19 flex-col items-center"
+        >
           <span
             class="pick-rate text-xs font-bold text-[#1a1a1a] dark:text-[#ebebeb]"
             :title="t('opgg.champion.pickRate')"
@@ -42,6 +45,7 @@
           >
         </div>
         <div
+          v-if="!champion.meta.mayhem_build_url"
           class="win-rate min-w-19 text-center text-xs font-bold text-[#2563eb] dark:text-[#a0c6f8]"
           :title="t('opgg.champion.winRate')"
         >

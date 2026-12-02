@@ -99,13 +99,13 @@
         <NAlert
           v-if="mode === 'aram_mayhem' && effectiveSource === 'opgg'"
           class="lg:col-span-2"
-          :type="champion.meta.build_reference ? 'info' : 'warning'"
-          :title="t('opgg.champion.mayhemBuildReferenceTitle')"
+          :type="champion.meta.mayhem_build_url ? 'info' : 'warning'"
+          :title="t('opgg.champion.mayhemBuildTitle')"
         >
           {{
-            champion.meta.build_reference
-              ? t('opgg.champion.mayhemBuildReference', {
-                  version: champion.meta.build_reference.version
+            champion.meta.mayhem_build_url
+              ? t('opgg.champion.mayhemBuildSource', {
+                  version: champion.meta.version
                 })
               : t('opgg.champion.mayhemBuildUnavailable')
           }}

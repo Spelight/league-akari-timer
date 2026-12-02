@@ -14,6 +14,7 @@ import {
 import { AxiosInstance } from 'axios'
 
 import type { HttpApiRequestOptions } from '../request-options'
+import { parseOpggMayhemBuildPage, readOpggMayhemChampionKeys } from './mayhem-page'
 
 interface OpggChampionOptions extends HttpApiRequestOptions {
   tier?: TierType
@@ -22,6 +23,7 @@ interface OpggChampionOptions extends HttpApiRequestOptions {
 
 export class OpggHttpApiAxiosHelper {
   static BASE_URL = 'https://lol-api-champion.op.gg'
+  private readonly _mayhemChampionKeys = new Map<number, string>()
 
   constructor(private _http: AxiosInstance) {
     if (!_http.defaults.baseURL) {
@@ -80,6 +82,29 @@ export class OpggHttpApiAxiosHelper {
         signal: options.signal
       }
     )
+  }
+
+  async getAramMayhemBuild(championId: number, options: HttpApiRequestOptions = {}) {
+    const fetchPage = (key: string) =>
+      this._http.get<string>(`https://op.gg/lol/modes/aram-mayhem/${key}/build`, {
+        signal: options.signal,
+        responseType: 'text',
+        timeout: 15_000,
+        maxContentLength: 5_000_000
+      })
+    if (!this._mayhemChampionKeys.has(championId)) {
+      // Numeric routes contain the current champion catalog, but no build recommendations.
+      const catalog = await fetchPage(String(championId))
+      options.signal?.throwIfAborted()
+      for (const [id, key] of readOpggMayhemChampionKeys(catalog.data)) {
+        this._mayhemChampionKeys.set(id, key)
+      }
+    }
+    const key = this._mayhemChampionKeys.get(championId)
+    if (!key) throw new Error(`OP.GG has no Mayhem page for champion ${championId}`)
+    const response = await fetchPage(key)
+    options.signal?.throwIfAborted()
+    return parseOpggMayhemBuildPage(response.data, championId)
   }
 
   getAramMayhemTiers(options: HttpApiRequestOptions = {}) {

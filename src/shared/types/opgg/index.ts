@@ -250,7 +250,7 @@ export interface OpggChampionBuildMeta {
   version: string
   cached_at: Date
   /** UI-only provenance for supplemental recommendations; not an OP.GG response field. */
-  build_reference?: { mode: 'aram'; version: string }
+  mayhem_build_url?: string
 }
 
 export type ModeType =
@@ -342,4 +342,16 @@ export interface OpggTiersItem {
   id: number
   tier: number
   rank: number
+}
+/** Recommendations as displayed on OP.GG's Mayhem page, without hidden statistics. */
+export interface OpggMayhemPageBuild {
+  championId: number
+  patch: string | null
+  url: string
+  summonerSpells: number[][]
+  startingItems: number[][]
+  boots: number[][]
+  coreItems: number[][]
+  abilityPriority: string[]
+  levelOrder: string[]
 }

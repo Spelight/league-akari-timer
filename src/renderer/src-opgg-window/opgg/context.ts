@@ -805,7 +805,7 @@ export function provideOpgg() {
 
         if (
           champion.value &&
-          !champion.value.meta.build_reference &&
+          !champion.value.meta.mayhem_build_url &&
           hasItemsSets(champion.value) &&
           ogs.frontendSettings.autoApplyItems
         ) {

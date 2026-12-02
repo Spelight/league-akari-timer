@@ -69,7 +69,7 @@
             </div>
           </div>
         </div>
-        <div class="desc ml-auto flex items-center">
+        <div v-if="!champion.meta.mayhem_build_url" class="desc ml-auto flex items-center">
           <div class="pick flex min-w-19 flex-col items-center">
             <span
               class="pick-rate text-xs font-bold text-[#1a1a1a] dark:text-[#ebebeb]"

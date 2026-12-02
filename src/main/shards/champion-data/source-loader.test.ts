@@ -1,6 +1,7 @@
 import type { OpggHttpApiAxiosHelper } from '@shared/http-api-axios-helper/opgg'
 import type { Qq101HttpApiAxiosHelper } from '@shared/http-api-axios-helper/qq101'
-import type { OpggChampionBuildResponse } from '@shared/types/opgg'
+import { parseOpggMayhemBuildPage } from '@shared/http-api-axios-helper/opgg/mayhem-page'
+import ahri from '@shared/http-api-axios-helper/opgg/fixtures/ahri.json'
 import { describe, expect, it, vi } from 'vitest'
 
 import {
@@ -8,7 +9,15 @@ import {
   toOpggMayhemAugmentsViewModel
 } from '../../../renderer/src-opgg-window/opgg/champion-data-view-model'
 import type { AkariLogger } from '../logger-factory'
-import aramBuild from './fixtures/opgg-aram-ahri.json'
+const html =
+  '<script>self.__next_f.push([1,' +
+  JSON.stringify(
+    Object.entries(ahri)
+      .map(([key, value]) => key + ':' + JSON.stringify(value) + '\n')
+      .join('')
+  ) +
+  '])</script>'
+const pageBuild = parseOpggMayhemBuildPage(html, 103)
 import { ChampionDataMainSourceLoader } from './source-loader'
 
 function setup() {
@@ -19,7 +28,8 @@ function setup() {
     getAramMayhemChampionAugments: vi.fn().mockResolvedValue({
       data: { data: [{ id: 1001, tier: 2, performance: 80, popular: 60 }] }
     }),
-    getChampion: vi.fn().mockResolvedValue({ data: structuredClone(aramBuild) })
+    getAramMayhemBuild: vi.fn().mockResolvedValue(structuredClone(pageBuild)),
+    getChampion: vi.fn()
   }
   const logger = { warn: vi.fn() }
   const loader = new ChampionDataMainSourceLoader(
@@ -30,8 +40,8 @@ function setup() {
   return { api, logger, loader }
 }
 
-describe('Mayhem details and ARAM build references', () => {
-  it('displays real build data with its source and keeps the Mayhem ranking and augments', async () => {
+describe('Mayhem details and official page recommendations', () => {
+  it('displays page recommendations without invented statistics and keeps the Mayhem ranking and augments', async () => {
     const { api, loader } = setup()
     const signal = new AbortController().signal
     const details = await loader.loadDetails(
@@ -40,34 +50,35 @@ describe('Mayhem details and ARAM build references', () => {
       103,
       { signal }
     )
-    expect(api.getChampion).toHaveBeenCalledWith('global', 'aram', 103, 'none', {
-      tier: 'all',
-      signal
-    })
+    expect(api.getAramMayhemBuild).toHaveBeenCalledWith(103, { signal })
+    expect(api.getChampion).not.toHaveBeenCalled()
     expect(details).toMatchObject({
-      metadata: { mode: 'aram_mayhem', patch: null },
-      buildReference: { source: 'opgg', mode: 'aram', patch: '16.23' },
+      metadata: { mode: 'aram_mayhem', patch: '16.23' },
+      recommendationUrl: pageBuild.url,
       summary: { performance: { strengthTier: 2, rank: 20, games: null, winRate: null } }
     })
     const view = toOpggChampionDetailsViewModel(details!)
-    expect(view.data.summoner_spells?.[0]).toEqual(aramBuild.data.summoner_spells[0])
-    expect(view.data.core_items[0]).toEqual(aramBuild.data.core_items[0])
-    expect(view.data.starter_items[0]).toEqual(aramBuild.data.starter_items[0])
-    expect(view.data.skill_masteries[0].builds[0].order).toEqual(
-      aramBuild.data.skill_masteries[0].builds[0].order
-    )
-    expect(view.meta.build_reference).toEqual({ mode: 'aram', version: '16.23' })
+    expect(view.data.summoner_spells?.[0].ids).toEqual(pageBuild.summonerSpells[0])
+    expect(details?.sections.summonerSpells?.[0].performance).toMatchObject({
+      games: null,
+      winRate: null,
+      pickRate: null
+    })
+    expect(view.data.core_items[0].ids).toEqual(pageBuild.coreItems[0])
+    expect(view.data.starter_items[0].ids).toEqual(pageBuild.startingItems[0])
+    expect(view.data.skill_masteries[0].builds[0].order).toEqual(pageBuild.levelOrder)
+    expect(view.meta.mayhem_build_url).toBe(pageBuild.url)
     expect(view.data.runes).toBeUndefined()
     expect(view.data.counters).toEqual([])
     expect(toOpggMayhemAugmentsViewModel(details!, 'aram_mayhem')?.data[0].id).toBe(1001)
   })
 
-  it('retains Mayhem augments when the build reference fails', async () => {
+  it('retains Mayhem augments when the Mayhem page fails', async () => {
     const { api, loader } = setup()
-    api.getChampion.mockRejectedValue(new Error('offline'))
+    api.getAramMayhemBuild.mockRejectedValue(new Error('offline'))
     const details = await loader.loadDetails('opgg', { mode: 'aram_mayhem' }, 103)
     expect(details?.sections.augments).toHaveLength(1)
-    expect(details?.buildReference).toBeUndefined()
+    expect(details?.recommendationUrl).toBeUndefined()
     expect(details?.sections.itemBuilds).toBeUndefined()
   })
 
@@ -77,13 +88,13 @@ describe('Mayhem details and ARAM build references', () => {
     const details = await loader.loadDetails('opgg', { mode: 'aram_mayhem' }, 103)
     expect(details?.sections.augments).toEqual([])
     expect(details?.sections.summonerSpells?.[0].spellIds).toEqual([4, 32])
-    expect(details?.buildReference?.mode).toBe('aram')
+    expect(details?.recommendationUrl).toBe(pageBuild.url)
   })
 
   it('propagates cancellation instead of returning partial stale data', async () => {
     const { api, loader } = setup()
     const controller = new AbortController()
-    api.getChampion.mockImplementation(async () => {
+    api.getAramMayhemBuild.mockImplementation(async () => {
       controller.abort(new Error('cancelled'))
       throw controller.signal.reason
     })
@@ -94,9 +105,8 @@ describe('Mayhem details and ARAM build references', () => {
 
   it('rejects another champion’s build instead of showing the wrong items', async () => {
     const { api, loader } = setup()
-    const response = structuredClone(aramBuild) as unknown as OpggChampionBuildResponse
-    response.data.summary.id = 266
-    api.getChampion.mockResolvedValue({ data: response })
+    const response = { ...pageBuild, championId: 266 }
+    api.getAramMayhemBuild.mockResolvedValue(response)
     await expect(loader.loadDetails('opgg', { mode: 'aram_mayhem' }, 103)).rejects.toThrow(
       'does not match'
     )
