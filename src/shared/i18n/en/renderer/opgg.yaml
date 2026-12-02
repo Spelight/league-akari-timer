@@ -141,6 +141,9 @@ opgg:
     sessionChampions:
       title: Session Champions
   champion:
+    mayhemBuildReferenceTitle: Build and spell reference · Regular ARAM
+    mayhemBuildReference: 'Items, summoner spells, skill orders and their statistics below come from OP.GG regular ARAM {{version}}. Adapt them to your augments; apply these references manually. Augment recommendations above remain specific to ARAM Mayhem.'
+    mayhemBuildUnavailable: The regular ARAM reference could not be loaded. Refresh to retry; Mayhem augment recommendations remain available.
     boots: Boots
     adorableRabi: Kawaii Bunny
     avgPlace: Avg. Rank

@@ -1,0 +1,565 @@
+{
+  "data": {
+    "summary": {
+      "id": 103,
+      "is_rotation": false,
+      "is_rip": false,
+      "average_stats": {
+        "play": 104173,
+        "win_rate": 0.514327,
+        "pick_rate": 0.106335,
+        "ban_rate": null,
+        "kda": 3.487552,
+        "tier": 2,
+        "rank": 23,
+        "tier_data": {
+          "tier": 2,
+          "rank": 23,
+          "rank_prev": 21,
+          "rank_prev_patch": 19
+        }
+      },
+      "positions": null,
+      "roles": [
+        {
+          "name": "MAGE",
+          "stats": {
+            "win_rate": 0.515516,
+            "role_rate": 0.995109,
+            "play": 96645,
+            "win": 49822
+          }
+        }
+      ]
+    },
+    "summoner_spells": [
+      {
+        "ids": [4, 32],
+        "win": 29143,
+        "play": 56905,
+        "pick_rate": 0.5781
+      },
+      {
+        "ids": [4, 14],
+        "win": 7593,
+        "play": 14415,
+        "pick_rate": 0.1464
+      }
+    ],
+    "core_items": [
+      {
+        "ids": [6655, 4646, 4645],
+        "play": 11034,
+        "win": 5453,
+        "pick_rate": 0.1424
+      },
+      {
+        "ids": [6655, 4645, 4646],
+        "play": 7588,
+        "win": 3829,
+        "pick_rate": 0.0979
+      }
+    ],
+    "mythic_items": [],
+    "boots": [
+      {
+        "ids": [3020],
+        "play": 79917,
+        "win": 40978,
+        "pick_rate": 0.8875
+      },
+      {
+        "ids": [3158],
+        "play": 6799,
+        "win": 3534,
+        "pick_rate": 0.0755
+      }
+    ],
+    "starter_items": [
+      {
+        "ids": [2031, 3802],
+        "play": 63072,
+        "win": 32693,
+        "pick_rate": 0.6379
+      },
+      {
+        "ids": [3802],
+        "play": 11324,
+        "win": 5804,
+        "pick_rate": 0.1145
+      }
+    ],
+    "last_items": [
+      {
+        "ids": [6655],
+        "play": 70315,
+        "win": 36127,
+        "pick_rate": 0.7093
+      },
+      {
+        "ids": [4645],
+        "play": 63154,
+        "win": 31759,
+        "pick_rate": 0.637
+      }
+    ],
+    "rune_pages": [
+      {
+        "id": 8112,
+        "primary_page_id": 8100,
+        "secondary_page_id": 8200,
+        "play": 37226,
+        "win": 19316,
+        "pick_rate": 0.3688,
+        "builds": [
+          {
+            "id": 8112,
+            "primary_page_id": 8100,
+            "primary_rune_ids": [8112, 8143, 8140, 8106],
+            "secondary_page_id": 8200,
+            "secondary_rune_ids": [8210, 8226],
+            "stat_mod_ids": [5008, 5008, 5001],
+            "play": 30034,
+            "win": 15523,
+            "pick_rate": 0.8068
+          },
+          {
+            "id": 8112,
+            "primary_page_id": 8100,
+            "primary_rune_ids": [8112, 8143, 8140, 8135],
+            "secondary_page_id": 8200,
+            "secondary_rune_ids": [8210, 8236],
+            "stat_mod_ids": [5008, 5008, 5001],
+            "play": 1179,
+            "win": 656,
+            "pick_rate": 0.0317
+          },
+          {
+            "id": 8112,
+            "primary_page_id": 8100,
+            "primary_rune_ids": [8112, 8139, 8140, 8135],
+            "secondary_page_id": 8200,
+            "secondary_rune_ids": [8210, 8236],
+            "stat_mod_ids": [5008, 5008, 5001],
+            "play": 789,
+            "win": 409,
+            "pick_rate": 0.0212
+          },
+          {
+            "id": 8112,
+            "primary_page_id": 8100,
+            "primary_rune_ids": [8112, 8143, 8140, 8106],
+            "secondary_page_id": 8200,
+            "secondary_rune_ids": [8210, 8226],
+            "stat_mod_ids": [5007, 5008, 5001],
+            "play": 552,
+            "win": 304,
+            "pick_rate": 0.0148
+          },
+          {
+            "id": 8112,
+            "primary_page_id": 8100,
+            "primary_rune_ids": [8112, 8139, 8140, 8135],
+            "secondary_page_id": 8200,
+            "secondary_rune_ids": [8224, 8236],
+            "stat_mod_ids": [5008, 5008, 5001],
+            "play": 410,
+            "win": 192,
+            "pick_rate": 0.011
+          }
+        ]
+      },
+      {
+        "id": 8128,
+        "primary_page_id": 8100,
+        "secondary_page_id": 8000,
+        "play": 33395,
+        "win": 16862,
+        "pick_rate": 0.3308,
+        "builds": [
+          {
+            "id": 8128,
+            "primary_page_id": 8100,
+            "primary_rune_ids": [8128, 8126, 8140, 8106],
+            "secondary_page_id": 8000,
+            "secondary_rune_ids": [8009, 8014],
+            "stat_mod_ids": [5008, 5008, 5001],
+            "play": 30716,
+            "win": 15416,
+            "pick_rate": 0.9198
+          },
+          {
+            "id": 8128,
+            "primary_page_id": 8100,
+            "primary_rune_ids": [8128, 8126, 8140, 8106],
+            "secondary_page_id": 8000,
+            "secondary_rune_ids": [8009, 8014],
+            "stat_mod_ids": [5007, 5008, 5001],
+            "play": 231,
+            "win": 120,
+            "pick_rate": 0.0069
+          },
+          {
+            "id": 8128,
+            "primary_page_id": 8100,
+            "primary_rune_ids": [8128, 8143, 8140, 8106],
+            "secondary_page_id": 8000,
+            "secondary_rune_ids": [8009, 8014],
+            "stat_mod_ids": [5008, 5008, 5001],
+            "play": 154,
+            "win": 82,
+            "pick_rate": 0.0046
+          },
+          {
+            "id": 8128,
+            "primary_page_id": 8100,
+            "primary_rune_ids": [8128, 8126, 8140, 8106],
+            "secondary_page_id": 8000,
+            "secondary_rune_ids": [8014, 9111],
+            "stat_mod_ids": [5008, 5008, 5001],
+            "play": 138,
+            "win": 67,
+            "pick_rate": 0.0041
+          },
+          {
+            "id": 8128,
+            "primary_page_id": 8100,
+            "primary_rune_ids": [8128, 8126, 8140, 8106],
+            "secondary_page_id": 8000,
+            "secondary_rune_ids": [8009, 8014],
+            "stat_mod_ids": [5008, 5008, 5011],
+            "play": 90,
+            "win": 56,
+            "pick_rate": 0.0027
+          }
+        ]
+      }
+    ],
+    "runes": [
+      {
+        "id": 8128,
+        "primary_page_id": 8100,
+        "primary_rune_ids": [8128, 8126, 8140, 8106],
+        "secondary_page_id": 8000,
+        "secondary_rune_ids": [8009, 8014],
+        "stat_mod_ids": [5008, 5008, 5001],
+        "play": 30716,
+        "win": 15416,
+        "pick_rate": 0.3043
+      },
+      {
+        "id": 8112,
+        "primary_page_id": 8100,
+        "primary_rune_ids": [8112, 8143, 8140, 8106],
+        "secondary_page_id": 8200,
+        "secondary_rune_ids": [8210, 8226],
+        "stat_mod_ids": [5008, 5008, 5001],
+        "play": 30034,
+        "win": 15523,
+        "pick_rate": 0.2975
+      }
+    ],
+    "skill_masteries": [
+      {
+        "ids": ["Q", "W", "E"],
+        "play": 53841,
+        "win": 28276,
+        "pick_rate": 0.7002,
+        "builds": [
+          {
+            "order": ["Q", "W", "E", "Q", "Q", "R", "Q", "W", "Q", "W", "R", "W", "W", "E", "E"],
+            "play": 33386,
+            "win": 17649,
+            "pick_rate": 0.6201
+          },
+          {
+            "order": ["Q", "W", "E", "Q", "Q", "R", "Q", "E", "Q", "W", "R", "W", "W", "W", "E"],
+            "play": 1687,
+            "win": 877,
+            "pick_rate": 0.0313
+          },
+          {
+            "order": ["Q", "W", "E", "Q", "Q", "R", "Q", "W", "Q", "W", "R", "E", "W", "W", "E"],
+            "play": 1409,
+            "win": 721,
+            "pick_rate": 0.0262
+          },
+          {
+            "order": ["Q", "W", "E", "Q", "Q", "R", "Q", "W", "Q", "W", "R", "W", "E", "W", "E"],
+            "play": 1276,
+            "win": 652,
+            "pick_rate": 0.0237
+          },
+          {
+            "order": ["Q", "W", "E", "Q", "Q", "R", "Q", "W", "Q", "E", "R", "W", "W", "W", "E"],
+            "play": 1235,
+            "win": 648,
+            "pick_rate": 0.0229
+          }
+        ]
+      },
+      {
+        "ids": ["Q", "E", "W"],
+        "play": 17749,
+        "win": 9379,
+        "pick_rate": 0.2308,
+        "builds": [
+          {
+            "order": ["Q", "W", "E", "Q", "Q", "R", "Q", "E", "Q", "E", "R", "E", "E", "W", "W"],
+            "play": 6238,
+            "win": 3342,
+            "pick_rate": 0.3515
+          },
+          {
+            "order": ["Q", "W", "E", "Q", "Q", "R", "Q", "W", "Q", "E", "R", "E", "E", "E", "W"],
+            "play": 725,
+            "win": 380,
+            "pick_rate": 0.0408
+          },
+          {
+            "order": ["Q", "W", "E", "Q", "Q", "R", "Q", "E", "Q", "W", "R", "E", "E", "E", "W"],
+            "play": 553,
+            "win": 291,
+            "pick_rate": 0.0312
+          },
+          {
+            "order": ["Q", "W", "E", "Q", "Q", "R", "Q", "E", "Q", "E", "R", "W", "E", "E", "W"],
+            "play": 526,
+            "win": 291,
+            "pick_rate": 0.0296
+          },
+          {
+            "order": ["Q", "W", "E", "Q", "Q", "R", "Q", "E", "Q", "E", "R", "E", "W", "E", "W"],
+            "play": 479,
+            "win": 250,
+            "pick_rate": 0.027
+          }
+        ]
+      }
+    ],
+    "skills": [
+      {
+        "order": ["Q", "W", "E", "Q", "Q", "R", "Q", "W", "Q", "W", "R", "W", "W", "E", "E"],
+        "play": 33386,
+        "win": 17649,
+        "pick_rate": 0.4342
+      },
+      {
+        "order": ["Q", "W", "E", "Q", "Q", "R", "Q", "E", "Q", "E", "R", "E", "E", "W", "W"],
+        "play": 6238,
+        "win": 3342,
+        "pick_rate": 0.0811
+      }
+    ],
+    "skill_evolves": [],
+    "trends": {
+      "total_rank": 261,
+      "total_position_rank": 173,
+      "win": [
+        {
+          "version": "16.23",
+          "rate": 0.5143,
+          "rank": 45,
+          "created_at": "2026-11-30T23:08:17+09:00"
+        },
+        {
+          "version": "16.22",
+          "rate": 0.5138,
+          "rank": 47,
+          "created_at": "2026-11-16T23:01:49+09:00"
+        },
+        {
+          "version": "16.21",
+          "rate": 0.5169,
+          "rank": 40,
+          "created_at": "2026-11-03T23:11:03+09:00"
+        },
+        {
+          "version": "16.20",
+          "rate": 0.5164,
+          "rank": 39,
+          "created_at": "2026-10-20T23:07:35+09:00"
+        },
+        {
+          "version": "16.19",
+          "rate": 0.517,
+          "rank": 35,
+          "created_at": "2026-10-05T23:08:26+09:00"
+        },
+        {
+          "version": "16.18",
+          "rate": 0.5177,
+          "rank": 38,
+          "created_at": "2026-09-17T23:16:20+09:00"
+        },
+        {
+          "version": "16.17",
+          "rate": 0.5176,
+          "rank": 40,
+          "created_at": "2026-09-08T23:06:59+09:00"
+        },
+        {
+          "version": "16.16",
+          "rate": 0.5141,
+          "rank": 50,
+          "created_at": "2026-08-21T22:40:36+09:00"
+        },
+        {
+          "version": "16.15",
+          "rate": 0.5176,
+          "rank": 37,
+          "created_at": "2026-08-10T22:45:28+09:00"
+        },
+        {
+          "version": "16.14",
+          "rate": 0.5178,
+          "rank": 40,
+          "created_at": "2026-07-27T22:38:14+09:00"
+        }
+      ],
+      "pick": [
+        {
+          "version": "16.23",
+          "rate": 0.1063,
+          "rank": 16,
+          "created_at": "2026-11-30T23:08:17+09:00"
+        },
+        {
+          "version": "16.22",
+          "rate": 0.1156,
+          "rank": 12,
+          "created_at": "2026-11-16T23:01:49+09:00"
+        },
+        {
+          "version": "16.21",
+          "rate": 0.1145,
+          "rank": 11,
+          "created_at": "2026-11-03T23:11:03+09:00"
+        },
+        {
+          "version": "16.20",
+          "rate": 0.1136,
+          "rank": 11,
+          "created_at": "2026-10-20T23:07:35+09:00"
+        },
+        {
+          "version": "16.19",
+          "rate": 0.108,
+          "rank": 17,
+          "created_at": "2026-10-05T23:08:26+09:00"
+        },
+        {
+          "version": "16.18",
+          "rate": 0.0995,
+          "rank": 20,
+          "created_at": "2026-09-17T23:16:20+09:00"
+        },
+        {
+          "version": "16.17",
+          "rate": 0.0992,
+          "rank": 19,
+          "created_at": "2026-09-08T23:06:59+09:00"
+        },
+        {
+          "version": "16.16",
+          "rate": 0.1135,
+          "rank": 11,
+          "created_at": "2026-08-21T22:40:36+09:00"
+        },
+        {
+          "version": "16.15",
+          "rate": 0.1141,
+          "rank": 12,
+          "created_at": "2026-08-10T22:45:28+09:00"
+        },
+        {
+          "version": "16.14",
+          "rate": 0.1091,
+          "rank": 16,
+          "created_at": "2026-07-27T22:38:14+09:00"
+        }
+      ],
+      "ban": [
+        {
+          "version": "16.23",
+          "rate": 0,
+          "rank": 23,
+          "created_at": "2026-11-30T23:08:17+09:00"
+        },
+        {
+          "version": "16.22",
+          "rate": 0,
+          "rank": 19,
+          "created_at": "2026-11-16T23:01:49+09:00"
+        },
+        {
+          "version": "16.21",
+          "rate": 0,
+          "rank": 16,
+          "created_at": "2026-11-03T23:11:03+09:00"
+        },
+        {
+          "version": "16.20",
+          "rate": 0,
+          "rank": 17,
+          "created_at": "2026-10-20T23:07:35+09:00"
+        },
+        {
+          "version": "16.19",
+          "rate": 0,
+          "rank": 17,
+          "created_at": "2026-10-05T23:08:26+09:00"
+        },
+        {
+          "version": "16.18",
+          "rate": 0,
+          "rank": 19,
+          "created_at": "2026-09-17T23:16:20+09:00"
+        },
+        {
+          "version": "16.17",
+          "rate": 0,
+          "rank": 20,
+          "created_at": "2026-09-08T23:06:59+09:00"
+        },
+        {
+          "version": "16.16",
+          "rate": 0,
+          "rank": 23,
+          "created_at": "2026-08-21T22:40:36+09:00"
+        },
+        {
+          "version": "16.15",
+          "rate": 0,
+          "rank": 15,
+          "created_at": "2026-08-10T22:45:28+09:00"
+        },
+        {
+          "version": "16.14",
+          "rate": 0,
+          "rank": 18,
+          "created_at": "2026-07-27T22:38:14+09:00"
+        }
+      ]
+    },
+    "game_lengths": [
+      {
+        "game_length": 0,
+        "rate": 0.520131,
+        "average": 0.5,
+        "rank": 36
+      },
+      {
+        "game_length": 25,
+        "rate": 0.475791,
+        "average": 0.5,
+        "rank": 140
+      }
+    ],
+    "counters": []
+  },
+  "meta": {
+    "version": "16.23",
+    "cached_at": "2026-12-02 19:20:29"
+  }
+}

@@ -298,7 +298,12 @@ export function toOpggChampionDetailsViewModel(
     },
     meta: {
       version: details.metadata.patch ?? '',
-      cached_at: new Date(details.metadata.updatedAt ?? details.metadata.dataDate ?? 0)
+      cached_at: new Date(details.metadata.updatedAt ?? details.metadata.dataDate ?? 0),
+      ...(details.buildReference?.mode === 'aram'
+        ? {
+            build_reference: { mode: 'aram' as const, version: details.buildReference.patch ?? '' }
+          }
+        : {})
     }
   }
 }

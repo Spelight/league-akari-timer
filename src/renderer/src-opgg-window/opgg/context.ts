@@ -803,7 +803,12 @@ export function provideOpgg() {
           setRunes(runes[0], { championId: active.championId, position: position0 })
         }
 
-        if (champion.value && hasItemsSets(champion.value) && ogs.frontendSettings.autoApplyItems) {
+        if (
+          champion.value &&
+          !champion.value.meta.build_reference &&
+          hasItemsSets(champion.value) &&
+          ogs.frontendSettings.autoApplyItems
+        ) {
           writeItemSets(champion.value, {
             position: position0,
             mode: mode0,

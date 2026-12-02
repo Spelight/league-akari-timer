@@ -96,6 +96,20 @@
         <OpggChampionBalance />
         <OpggChampionCounters />
         <OpggChampionKiwiAugments />
+        <NAlert
+          v-if="mode === 'aram_mayhem' && effectiveSource === 'opgg'"
+          class="lg:col-span-2"
+          :type="champion.meta.build_reference ? 'info' : 'warning'"
+          :title="t('opgg.champion.mayhemBuildReferenceTitle')"
+        >
+          {{
+            champion.meta.build_reference
+              ? t('opgg.champion.mayhemBuildReference', {
+                  version: champion.meta.build_reference.version
+                })
+              : t('opgg.champion.mayhemBuildUnavailable')
+          }}
+        </NAlert>
         <OpggChampionSpells />
         <OpggChampionRunes />
         <OpggChampionSynergies />
@@ -124,7 +138,7 @@
 import ChampionIcon from '@renderer-shared/components/widgets/ChampionIcon.vue'
 import { useAkariResourceProvider } from '@renderer-shared/providers/akari-resource'
 import { useTranslation } from 'i18next-vue'
-import { NButton, NScrollbar, NSpin } from 'naive-ui'
+import { NAlert, NButton, NScrollbar, NSpin } from 'naive-ui'
 import { computed } from 'vue'
 
 import { useOpgg } from './context'
@@ -144,7 +158,7 @@ import OpggChampionSpells from './widgets/OpggChampionSpells.vue'
 import OpggChampionStarterItems from './widgets/OpggChampionStarterItems.vue'
 import OpggChampionSynergies from './widgets/OpggChampionSynergies.vue'
 
-const { champion, position, kiwiAugments, cancel, isLoading } = useOpgg()
+const { champion, position, mode, effectiveSource, kiwiAugments, cancel, isLoading } = useOpgg()
 
 const { t } = useTranslation()
 

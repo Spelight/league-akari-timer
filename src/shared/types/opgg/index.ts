@@ -249,6 +249,8 @@ export interface OpggTrendPoint {
 export interface OpggChampionBuildMeta {
   version: string
   cached_at: Date
+  /** UI-only provenance for supplemental recommendations; not an OP.GG response field. */
+  build_reference?: { mode: 'aram'; version: string }
 }
 
 export type ModeType =

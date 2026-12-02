@@ -367,13 +367,30 @@ export function adaptOpggMayhemAugments(
 export function adaptOpggMayhemDetails(
   tierItem: OpggAramMayhemTierItem,
   augmentsResponse: OpggAramMayhemChampionAugmentsResponse,
-  options: Omit<OpggAdapterOptions, 'mode'>
+  options: Omit<OpggAdapterOptions, 'mode'>,
+  buildResponse?: OpggChampionBuildResponse
 ): ChampionDataDetails {
   const overview = adaptOpggMayhemOverview({ data: [tierItem] }, options)
+  const reference = buildResponse
+    ? adaptOpggChampionDetails(buildResponse, { mode: 'aram', position: 'none' })
+    : undefined
+  if (reference && reference.championId !== tierItem.champion_id) {
+    throw new Error('ARAM build reference does not match the requested champion')
+  }
   return {
     metadata: overview.metadata,
+    ...(reference ? { buildReference: reference.metadata } : {}),
     championId: tierItem.champion_id,
     summary: overview.sections.champions[0],
-    sections: { augments: adaptOpggMayhemAugments(augmentsResponse) }
+    sections: {
+      augments: adaptOpggMayhemAugments(augmentsResponse),
+      ...(reference
+        ? {
+            summonerSpells: reference.sections.summonerSpells,
+            abilityBuilds: reference.sections.abilityBuilds,
+            itemBuilds: reference.sections.itemBuilds
+          }
+        : {})
+    }
   }
 }
