@@ -18,12 +18,13 @@ function registerProcessExitListener(listener: () => void) {
 
 export function initializeWin32Addons(
   addons: Win32Addons = loadWin32AddonsPackage(),
-  registerExitListener: RegisterExitListener = registerProcessExitListener
+  registerExitListener: RegisterExitListener = registerProcessExitListener,
+  enableInput = true
 ): Win32AddonsInitializationResult {
   addons.tools.load()
 
   const isElevated = addons.tools.isElevated()
-  if (!isElevated) {
+  if (!isElevated || !enableInput) {
     return { addons, isElevated }
   }
 

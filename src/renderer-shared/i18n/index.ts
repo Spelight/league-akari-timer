@@ -1,3 +1,5 @@
+import analyzerEn from '@shared/i18n/en/renderer/analyzer.yaml'
+import analyzerZhCN from '@shared/i18n/zh-CN/renderer/analyzer.yaml'
 import commonEn from '@shared/i18n/en/common.yaml'
 import automationEn from '@shared/i18n/en/renderer/automation.yaml'
 import auxWindowEn from '@shared/i18n/en/renderer/aux-window.yaml'
@@ -49,6 +51,7 @@ function mergeRendererResources(...resources: Record<string, unknown>[]) {
 }
 
 const rendererEn = mergeRendererResources(
+  analyzerEn,
   strengthEn,
   shellEn,
   settingsEn,
@@ -67,6 +70,7 @@ const rendererEn = mergeRendererResources(
 )
 
 const rendererZhCN = mergeRendererResources(
+  analyzerZhCN,
   strengthZhCN,
   shellZhCN,
   settingsZhCN,

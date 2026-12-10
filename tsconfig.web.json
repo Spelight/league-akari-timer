@@ -15,7 +15,8 @@
     "src/preload/*.d.ts",
     "src/shared/**/*",
     "src/renderer-shared/**/*",
-    "uno.config.*"
+    "uno.config.*",
+    "src/renderer/src-analyzer-window/**/*"
   ],
   "compilerOptions": {
     "target": "ESNext",

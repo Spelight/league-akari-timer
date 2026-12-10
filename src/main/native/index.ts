@@ -76,13 +76,17 @@ function getWin32Addons(): Win32Addons {
   return win32Addons
 }
 
-export function initializeNativeRuntime(): NativeRuntimeInitializationResult {
+export function initializeNativeRuntime(enableInput = true): NativeRuntimeInitializationResult {
   if (initializationResult) {
     return initializationResult
   }
 
   if (process.platform === 'win32') {
-    const win32Initialization: Win32AddonsInitializationResult = initializeWin32Addons()
+    const win32Initialization: Win32AddonsInitializationResult = initializeWin32Addons(
+      undefined,
+      undefined,
+      enableInput
+    )
     win32Addons = win32Initialization.addons
     nativeInput = win32Initialization.addons.input
     isElevated = win32Initialization.isElevated

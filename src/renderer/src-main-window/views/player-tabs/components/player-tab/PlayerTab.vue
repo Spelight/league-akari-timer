@@ -23,7 +23,15 @@
               >{{ t('strength.title') }}</NButton
             >
           </div>
-          <StrengthPanel v-if="showStrength" class="px-4" :puuid="puuid" :server-id="sgpServerId" />
+          <StrengthPanel
+            v-if="showStrength"
+            class="px-4"
+            :puuid="puuid"
+            :server-id="sgpServerId"
+            @preview="
+              (game) => handlePreviewGame({ summary: game.gameId, source: game.source, puuid })
+            "
+          />
 
           <div v-show="!showStrength" class="box-border px-4 @[764px]:px-0">
             <div ref="stickySentinelEl" class="h-0 w-full"></div>
@@ -155,7 +163,7 @@ import MatchHistoryPagination from './widgets/match-history-pagination'
 import PlayerTabHeader from './widgets/PlayerTabHeader.vue'
 import CollectModeProgress from './widgets/match-history-filters/CollectModeProgress.vue'
 import PlayerTabSidebarContent from './PlayerTabSidebarContent.vue'
-import StrengthPanel from './strength/StrengthPanel.vue'
+import StrengthPanel from '@renderer-shared/components/player-strength/StrengthPanel.vue'
 
 const { id, puuid, sgpServerId } = defineProps<{
   id: string

@@ -1,0 +1,216 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-10T16:27:54.228Z",
+  "title": "Design System: Akari Analyzer",
+  "extensions": {
+    "colorMeta": {
+      "primary-light": {
+        "role": "primary",
+        "displayName": "浅色主题操作绿"
+      },
+      "primary-dark": {
+        "role": "primary",
+        "displayName": "深色主题操作绿"
+      },
+      "workspace-accent": {
+        "role": "secondary",
+        "displayName": "窗口选择与焦点蓝"
+      },
+      "connection-online": {
+        "role": "secondary",
+        "displayName": "连接状态绿"
+      },
+      "report-positive-light": {
+        "role": "secondary",
+        "displayName": "浅色报告正向绿"
+      },
+      "report-positive-dark": {
+        "role": "secondary",
+        "displayName": "深色报告正向绿"
+      },
+      "report-negative-light": {
+        "role": "secondary",
+        "displayName": "浅色报告负向暖橙"
+      },
+      "report-negative-dark": {
+        "role": "secondary",
+        "displayName": "深色报告负向暖橙"
+      },
+      "background-light": {
+        "role": "neutral",
+        "displayName": "浅色窗口背景"
+      },
+      "background-dark": {
+        "role": "neutral",
+        "displayName": "深色窗口背景"
+      },
+      "text-light": {
+        "role": "neutral",
+        "displayName": "浅色正文"
+      },
+      "text-dark": {
+        "role": "neutral",
+        "displayName": "深色正文"
+      },
+      "surface-light": {
+        "role": "neutral",
+        "displayName": "浅色报告表面"
+      },
+      "surface-dark": {
+        "role": "neutral",
+        "displayName": "深色报告表面"
+      },
+      "muted-surface-light": {
+        "role": "neutral",
+        "displayName": "浅色选中表面"
+      },
+      "muted-surface-dark": {
+        "role": "neutral",
+        "displayName": "深色选中表面"
+      }
+    },
+    "typographyMeta": {
+      "body": {
+        "displayName": "窗口正文",
+        "purpose": "窗口根节点的字体声明。Naive UI 控件仍由共享主题提供字体。"
+      },
+      "conclusion": {
+        "displayName": "报告结论",
+        "purpose": "报告首要区间结论，窄报告容器中缩小。"
+      },
+      "metadata": {
+        "displayName": "元信息",
+        "purpose": "服务器、保存时间、样本说明与版本。"
+      }
+    },
+    "breakpoints": [
+      {
+        "name": "workspace-viewport",
+        "value": "1100px"
+      },
+      {
+        "name": "panel-container",
+        "value": "950px"
+      },
+      {
+        "name": "compact-panel-container",
+        "value": "550px"
+      },
+      {
+        "name": "compact-report-container",
+        "value": "450px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "主操作（经典浅色）",
+      "kind": "button",
+      "refersTo": "button-primary-light",
+      "description": "查询与开始分析的标准中号 Naive UI 主按钮；使用当前浅色主题的静态样式示例。",
+      "html": "<button class=\"ds-primary-light\">开始分析</button>",
+      "css": ".ds-primary-light{font:14px 'Segoe UI','Microsoft YaHei',sans-serif;height:34px;padding:0 14px;border-radius:3px;cursor:pointer;background:#18a058;color:#fff;border:1px solid #18a058}.ds-primary-light:hover{background:#36ad6a;border-color:#36ad6a}.ds-primary-light:active{background:#0c7a43;border-color:#0c7a43}.ds-primary-light:focus-visible{outline:2px solid #729be8;outline-offset:3px;}.ds-primary-light:disabled{opacity:.5;cursor:not-allowed}"
+    },
+    {
+      "name": "主操作（经典深色）",
+      "kind": "button",
+      "refersTo": "button-primary-dark",
+      "description": "同一主操作在经典深色主题中的颜色；主题选择由应用共享入口管理。",
+      "html": "<button class=\"ds-primary-dark\">开始分析</button>",
+      "css": ".ds-primary-dark{font:14px 'Segoe UI','Microsoft YaHei',sans-serif;height:34px;padding:0 14px;border-radius:3px;cursor:pointer;background:#63e2b7;color:#000;border:1px solid #63e2b7}.ds-primary-dark:hover{background:#7fe7c4;border-color:#7fe7c4}.ds-primary-dark:active{background:#5acea7;border-color:#5acea7}.ds-primary-dark:focus-visible{outline:2px solid #729be8;outline-offset:3px;}.ds-primary-dark:disabled{opacity:.38;cursor:not-allowed}"
+    },
+    {
+      "name": "默认按钮（经典浅色）",
+      "kind": "button",
+      "description": "分析自己与取消等普通操作，浅色主题静态示例。",
+      "html": "<button class=\"ds-default\">分析自己</button>",
+      "css": ".ds-default{font:14px 'Segoe UI','Microsoft YaHei',sans-serif;height:34px;padding:0 14px;border-radius:3px;cursor:pointer;background:transparent;color:rgb(51,54,57);border:1px solid rgb(224,224,230)}.ds-default:hover{color:#36ad6a;border-color:#36ad6a}.ds-default:active{color:#0c7a43;border-color:#0c7a43}.ds-default:focus-visible{outline:2px solid #729be8;outline-offset:3px;}.ds-default:disabled{opacity:.5;cursor:not-allowed}"
+    },
+    {
+      "name": "主题切换（经典浅色）",
+      "kind": "button",
+      "description": "顶部 Naive UI quaternary 按钮，悬停时出现轻表面。",
+      "html": "<button class=\"ds-theme-toggle\">深色</button>",
+      "css": ".ds-theme-toggle{font:14px 'Segoe UI','Microsoft YaHei',sans-serif;height:34px;padding:0 14px;border-radius:3px;cursor:pointer;background:transparent;color:rgb(51,54,57);border:1px solid transparent}.ds-theme-toggle:hover{background:rgba(46,51,56,.09)}.ds-theme-toggle:active{background:rgba(46,51,56,.13)}.ds-theme-toggle:focus-visible{outline:2px solid #729be8;outline-offset:3px;}"
+    },
+    {
+      "name": "文字操作（经典浅色）",
+      "kind": "button",
+      "description": "计算方法、证据与其他轻量操作的 Naive UI text 样式。",
+      "html": "<button class=\"ds-text-button\">如何计算</button>",
+      "css": ".ds-text-button{font:14px 'Segoe UI','Microsoft YaHei',sans-serif;padding:0;background:transparent;border:0;color:rgb(51,54,57);cursor:pointer}.ds-text-button:hover{color:#36ad6a}.ds-text-button:active{color:#0c7a43}.ds-text-button:focus-visible{outline:2px solid #729be8;outline-offset:3px;}"
+    },
+    {
+      "name": "玩家查询（经典浅色）",
+      "kind": "input",
+      "description": "可见标签与标准输入框。此静态样例只展示外观；运行时的清除和加载行为由 Naive UI 与窗口实现提供。",
+      "html": "<label class=\"ds-search-label\" for=\"ds-player-search\">查询玩家</label><input class=\"ds-search-input\" id=\"ds-player-search\" placeholder=\"玩家名称#标签\" />",
+      "css": ".ds-search-label{display:block;font:600 13px 'Segoe UI','Microsoft YaHei',sans-serif;margin-bottom:10px;color:var(--la-color-text-primary,rgba(0,0,0,.86))}.ds-search-input{font:14px 'Segoe UI','Microsoft YaHei',sans-serif;height:34px;padding:0 12px;border:1px solid rgb(224,224,230);border-radius:3px;background:#fff;color:rgb(51,54,57)}.ds-search-input::placeholder{color:rgb(194,194,194)}.ds-search-input:hover,.ds-search-input:focus{border-color:#36ad6a}.ds-search-input:focus{box-shadow:0 0 0 2px rgba(24,160,88,.2)}.ds-search-input:focus-visible{outline:2px solid #729be8;outline-offset:3px;}"
+    },
+    {
+      "name": "实验模型标签（经典浅色）",
+      "kind": "chip",
+      "description": "小号、无边框的报告辅助标签，静态信息而非可点击筛选。",
+      "html": "<span class=\"ds-model-tag\">实验模型 v1.1</span>",
+      "css": ".ds-model-tag{display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:2px;background:#eee;color:rgb(51,54,57);font:12px 'Segoe UI','Microsoft YaHei',sans-serif}"
+    },
+    {
+      "name": "已保存报告导航",
+      "kind": "nav",
+      "refersTo": "saved-player",
+      "description": "以虚构示例展示玩家名、服务器与场次、更新时间；当前项同时有边框、填充与 aria-current。",
+      "html": "<nav class=\"ds-saved-nav\" aria-label=\"已保存报告\"><button class=\"ds-saved-player\" aria-current=\"page\"><strong>示例玩家</strong><span>服务器 · 1 场有效对局</span><small>保存时间</small></button><button class=\"ds-saved-player\"><strong>另一位玩家</strong><span>服务器 · 20 场有效对局</span><small>保存时间</small></button></nav>",
+      "css": ".ds-saved-nav{display:grid;gap:8px;max-width:270px;color:var(--la-color-text-primary,rgba(0,0,0,.86))}.ds-saved-player{font-family:'Segoe UI','Microsoft YaHei',sans-serif;text-align:left;padding:13px 14px;border:1px solid transparent;border-radius:8px;background:transparent;color:inherit;cursor:pointer;display:grid;gap:5px;width:100%}.ds-saved-player:hover{background:var(--la-card-surface-95,rgba(247,248,250,.95))}.ds-saved-player[aria-current=page]{border-color:color-mix(in srgb,#729be8 65%,transparent);background:color-mix(in srgb,#729be8 9%,transparent)}.ds-saved-player strong{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ds-saved-player span,.ds-saved-player small{font-size:11px;color:color-mix(in srgb,var(--la-color-text-primary,rgba(0,0,0,.86)) 72%,var(--la-color-bg-primary,#f3f3f4))}.ds-saved-player:focus-visible{outline:2px solid #729be8;outline-offset:3px;}"
+    },
+    {
+      "name": "报告容器",
+      "kind": "card",
+      "refersTo": "report-container",
+      "description": "复用分析组件的主题表面、圆角、标题、段落与分隔线；示例只展示视觉层次。",
+      "html": "<article class=\"ds-report\"><h3>单 / 双排</h3><p>近期实力参考区间</p><section><h4>对位表现</h4><p>结论旁保留样本与证据说明。</p></section></article>",
+      "css": ".ds-report{padding:24px;border-radius:14px;background:var(--la-card-surface-95,rgba(247,248,250,.95));color:var(--la-color-text-primary,rgba(0,0,0,.86));font-family:'Segoe UI','Microsoft YaHei',sans-serif;font-variant-numeric:tabular-nums;min-width:0}.ds-report h3{font-size:18px;font-weight:650;margin:0}.ds-report p{font-size:13px;line-height:1.85;margin:10px 0;max-width:74ch;color:color-mix(in srgb,var(--la-color-text-primary,rgba(0,0,0,.86)) 73%,var(--la-color-bg-primary,#f3f3f4))}.ds-report section{border-top:1px solid color-mix(in srgb,var(--la-color-text-primary,rgba(0,0,0,.86)) 14%,transparent);padding-top:24px;margin-top:24px}.ds-report h4{font-size:15px;font-weight:650;margin:0}"
+    },
+    {
+      "name": "维度证据行（经典浅色）",
+      "kind": "custom",
+      "description": "点击行选择证据维度。静态样例展示当前行、中心线、正向条和文字判断。",
+      "html": "<button class=\"ds-dimension\" aria-pressed=\"true\"><span>对线</span><span class=\"ds-track\"><i></i><b></b></span><strong>领先</strong><small>1 场</small></button>",
+      "css": ".ds-dimension{display:grid;grid-template-columns:70px minmax(50px,1fr) 66px 55px;align-items:center;gap:12px;width:100%;padding:10px 8px;border:0;border-radius:6px;background:transparent;color:var(--la-color-text-primary,rgba(0,0,0,.86));font:12px 'Segoe UI','Microsoft YaHei',sans-serif;text-align:left;cursor:pointer}.ds-dimension:hover,.ds-dimension[aria-pressed=true]{background:var(--la-card-muted-surface,rgba(229,231,235,.9))}.ds-dimension:focus-visible{outline:2px solid #268573;outline-offset:2px}.ds-dimension strong{font-weight:500;text-align:right}.ds-dimension small{font-size:10px;text-align:right}.ds-track{height:7px;border-radius:4px;position:relative;background:color-mix(in srgb,var(--la-color-text-primary,rgba(0,0,0,.86)) 7%,transparent)}.ds-track i{position:absolute;left:50%;width:1px;height:13px;top:-3px;background:color-mix(in srgb,var(--la-color-text-primary,rgba(0,0,0,.86)) 30%,transparent)}.ds-track b{position:absolute;left:50%;width:20%;height:100%;border-radius:3px;background:#268573}"
+    }
+  ],
+  "narrative": {
+    "northStar": "查询与证据阅读",
+    "overview": "此文档只记录 `src/renderer/src-analyzer-window/` 的当前实现，以及该窗口实际复用的分析报告视觉。它是对既有界面的整理，不为整个 League Akari 项目定义新的品牌。主题、控件与报告均沿用已有来源。\n\n界面以紧凑控件完成查询，以留白、标题和分隔线组织较长的分析报告。窗口壳保持低对比度；颜色用于操作、当前玩家、连接状态和对位表现。游戏图像仅出现在已有的英雄小图中。",
+    "keyCharacteristics": [
+      "顶部状态栏、左侧查询与报告列表、右侧报告阅读区。",
+      "共享浅深主题，低对比度表面与细分隔线。",
+      "结论、图表、维度与单场证据按层次展开。",
+      "原生语义与 Naive UI 控件并用，保留可见键盘焦点。"
+    ],
+    "rules": [
+      {
+        "name": "Shared Theme",
+        "body": "沿用共享 CSS 变量和 Naive UI 主题入口；主题状态位于根元素的 `data-theme`、`data-theme-id` 与 `color-scheme`，不以 `.dark` 类为依据。",
+        "section": "colors"
+      },
+      {
+        "name": "Independent Scroll",
+        "body": "长报告和长玩家列表各自滚动，选择另一位玩家时从其报告起点阅读。",
+        "section": "layout"
+      }
+    ],
+    "dos": [
+      "Do 在窗口壳与报告组件之间复用当前共享主题来源。",
+      "Do 保留当前玩家的可见选中态，以及键盘焦点和文字状态。",
+      "Do 让长列表、长报告和宽表格在各自区域滚动。",
+      "Do 保留结论旁的样本、覆盖率与计算说明。",
+      "Do 在较窄窗口内沿用现有的筛选换列和报告堆叠规则。"
+    ],
+    "donts": [
+      "Don't 将本目录的窗口约定推广为整个项目的新品牌规范。",
+      "Don't 将图表的语义色直接替换成导航选中色。",
+      "Don't 以纯色块替代连接、选中或表现判断的文字含义。",
+      "Don't 为已有报告分节再添加重复卡片和装饰投影。"
+    ]
+  }
+}

@@ -5,7 +5,8 @@
     "src/main/**/*",
     "src/preload/*",
     "src/shared/**/*",
-    "native/**/*.ts"
+    "native/**/*.ts",
+    "electron.vite.analyzer.config.ts"
   ],
   "compilerOptions": {
     "moduleResolution": "NodeNext",

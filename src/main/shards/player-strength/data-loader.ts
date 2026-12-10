@@ -174,6 +174,12 @@ export class StrengthDataLoader {
       progress({ stage: 'details', completed, total: chosen.length, queue })
       await settle(
         chosen.map(async (game) => {
+          // Keep the scoreboard available in the standalone tool after the client exits.
+          await cache.put(
+            `summary:${request.serverId}:${game.summary.gameId}:${game.summary.source}`,
+            game.summary,
+            signal
+          )
           try {
             game.details = await fetchCached<LcuOrSgpGameDetails>(
               `timeline:${request.serverId}:${game.summary.gameId}:${source}`,

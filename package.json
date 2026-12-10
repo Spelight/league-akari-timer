@@ -27,7 +27,10 @@
     "build:win:native": "npm run build:native:win && npm run build:win",
     "gen-types": "tsc --declaration --emitDeclarationOnly --outDir ./out/types -p tsconfig.node.json",
     "build:mac": "npm run build && electron-builder --mac --config",
-    "build:timer:win": "npm run build:native:win && npm run build && electron-builder --win --x64 --dir --config electron-builder.timer.cjs"
+    "build:timer:win": "npm run build:native:win && npm run build && electron-builder --win --x64 --dir --config electron-builder.timer.cjs",
+    "build:analyzer": "electron-vite build --config electron.vite.analyzer.config.ts",
+    "dev:analyzer": "electron-vite dev --config electron.vite.analyzer.config.ts",
+    "package:analyzer": "node scripts/package-analyzer.cjs"
   },
   "dependencies": {
     "@babel/runtime": "^8.0.0",

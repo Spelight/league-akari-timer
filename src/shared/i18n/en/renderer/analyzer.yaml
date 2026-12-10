@@ -1,0 +1,43 @@
+analyzer:
+  title: Akari Analyzer
+  connected: 'Connected · {{server}}'
+  offline: Offline · Saved reports available
+  light: Light
+  dark: Dark
+  searchLabel: Find a player
+  searchPlaceholder: Player name#tag
+  search: Search
+  me: Analyze me
+  currentRegion: Search players on your client's current server.
+  connectHint: Sign in to the League client to connect automatically and generate reports.
+  saved: Saved reports
+  refresh: Refresh
+  noSaved: Reports you generate appear here and remain available offline.
+  games: '{{count}} eligible matches'
+  unnamed: 'Saved player · {{id}}'
+  local: Reports stored on this computer
+  welcome: Understand your performance
+  welcomeText: Analyze yourself or another player using lobby ranks, lane comparisons and five performance dimensions to explore recent strength and climbing potential.
+  openLatest: Open latest report
+  direct: Calculate from any eligible match. No minimum match count.
+  matchTitle: 'Match {{id}}'
+  duration: '{{minutes}} minutes'
+  matchUnavailable: The full scoreboard is unavailable. Saved matchup evidence remains below. Connect to the matching server and retry.
+  retry: Retry
+  ally: Allies
+  enemy: Opponents
+  matchEvidence: Matchup evidence
+  player: Player
+  target: Analyzed player
+  opponent: Lane opponent
+  gold: Gold
+  damage: Champion damage
+  vision: Vision score
+  metric: Metric
+  sample: Sample time
+  errors:
+    invalidName: Enter the full player name and tag, such as Name#tag.
+    clientDisconnected: Sign in to the League client and try again.
+    notFound: No player found on this server. Check the name and tag.
+    queryFailed: Search failed. Check your client connection and try again.
+    cacheFailed: Saved reports could not be read. Select Refresh to retry.

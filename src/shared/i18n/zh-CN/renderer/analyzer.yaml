@@ -1,0 +1,43 @@
+analyzer:
+  title: Akari 分析工具
+  connected: '已连接 · {{server}}'
+  offline: 客户端未连接 · 可看历史报告
+  light: 浅色
+  dark: 深色
+  searchLabel: 查询玩家
+  searchPlaceholder: 玩家名称#标签
+  search: 查询
+  me: 分析自己
+  currentRegion: 查询当前客户端所在区服的玩家。
+  connectHint: 登录英雄联盟客户端后自动连接，即可查询和生成报告。
+  saved: 已保存报告
+  refresh: 刷新
+  noSaved: 生成的分析报告会保存在这里，可离线查看。
+  games: '{{count}} 场有效对局'
+  unnamed: '已保存玩家 · {{id}}'
+  local: 报告保存在本机
+  welcome: 从一份有依据的分析开始
+  welcomeText: 查询自己或其他玩家，结合对局段位、对位表现和五个维度的数据，查看近期实力区间与上分潜力。
+  openLatest: 打开最近报告
+  direct: 有有效对局即可计算，无最低场次限制。
+  matchTitle: '对局 {{id}}'
+  duration: '{{minutes}} 分钟'
+  matchUnavailable: 十人战绩暂时无法读取。下方仍可查看这局保存的对位证据，连接对应区服后可以重试。
+  retry: 重试
+  ally: 己方
+  enemy: 敌方
+  matchEvidence: 本局对位证据
+  player: 玩家
+  target: 分析对象
+  opponent: 对位玩家
+  gold: 经济
+  damage: 英雄伤害
+  vision: 视野得分
+  metric: 指标
+  sample: 采样时间
+  errors:
+    invalidName: 请输入完整的玩家名称和标签，例如 名称#标签。
+    clientDisconnected: 请先登录英雄联盟客户端，连接后重试。
+    notFound: 当前区服没有找到该玩家，请检查名称和标签。
+    queryFailed: 查询失败，请确认客户端已登录、网络正常后重试。
+    cacheFailed: 保存的报告暂时无法读取，请点击刷新重试。

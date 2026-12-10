@@ -158,15 +158,14 @@ import {
   useMessage
 } from 'naive-ui'
 import { computed, ref, watch } from 'vue'
-import { usePlayerTab } from '../context'
 import StrengthReportView from './StrengthReport.vue'
 import { useStrength } from './use-strength'
 
 const props = defineProps<{ puuid: string; serverId: string }>()
+const emit = defineEmits<{ preview: [game: StrengthGame]; updated: [] }>()
 const { t } = useTranslation(),
   lcs = useLeagueClientStore(),
-  message = useMessage(),
-  tab = usePlayerTab()
+  message = useMessage()
 const { report, progress, busy, error, cached, analyze, cancel, invalidate, clear } = useStrength(
   () => ({ serverId: props.serverId, puuid: props.puuid })
 )
@@ -205,6 +204,7 @@ const run = () => {
 const clearCache = async () => {
   try {
     await clear()
+    emit('updated')
     message.success(t('strength.cleared'))
   } catch {
     message.error(t('strength.errors.failed'))
@@ -212,8 +212,10 @@ const clearCache = async () => {
 }
 const dateOnly = (value: number) => new Date(value).toLocaleDateString()
 const dateTime = (value: number) => new Date(value).toLocaleString()
-const preview = (game: StrengthGame) =>
-  tab.previewGame({ summary: game.gameId, source: game.source, puuid: props.puuid })
+watch(report, (value) => {
+  if (value) emit('updated')
+})
+const preview = (game: StrengthGame) => emit('preview', game)
 </script>
 
 <style scoped>

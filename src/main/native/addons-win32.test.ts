@@ -34,6 +34,15 @@ function createAddons(elevated: boolean) {
 }
 
 describe('initializeWin32Addons', () => {
+  it('keeps the standalone analyzer free of input hooks even when elevated', () => {
+    const mocks = createAddons(true)
+    const registerExitListener = vi.fn()
+    expect(initializeWin32Addons(mocks.addons, registerExitListener, false).isElevated).toBe(true)
+    expect(mocks.tools.load).toHaveBeenCalledOnce()
+    expect(mocks.input.load).not.toHaveBeenCalled()
+    expect(mocks.inputInstance.install).not.toHaveBeenCalled()
+    expect(registerExitListener).not.toHaveBeenCalled()
+  })
   it('propagates a mandatory tools load failure without touching input', () => {
     const mocks = createAddons(true)
     const loadError = new Error('tools load failed')

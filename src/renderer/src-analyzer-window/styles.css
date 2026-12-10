@@ -1,0 +1,219 @@
+:root {
+  font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+  font-size: 14px;
+  font-synthesis: none;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--la-color-bg-primary);
+  color: var(--la-color-text-primary);
+}
+button,
+input {
+  font: inherit;
+}
+::selection {
+  background: color-mix(in srgb, #5c84d6 40%, transparent);
+}
+:focus-visible {
+  outline: 2px solid #729be8;
+  outline-offset: 3px;
+}
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--la-color-text-primary) 25%, transparent);
+  border-radius: 5px;
+}
+.analyzer-shell {
+  --muted: color-mix(in srgb, var(--la-color-text-primary) 72%, var(--la-color-bg-primary));
+  --border: color-mix(in srgb, var(--la-color-text-primary) 12%, transparent);
+}
+.app-header {
+  height: 74px;
+  padding: 0 28px;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  border-bottom: 1px solid var(--border);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.brand h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 650;
+}
+.brand .n-icon {
+  color: #729be8;
+}
+.connection {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.status-dot.connected {
+  background: #57b895;
+}
+.workspace {
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr);
+  height: calc(100vh - 74px);
+}
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 26px 20px 20px;
+  border-right: 1px solid var(--border);
+  overflow: auto;
+}
+.sidebar label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+.search-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+.search-actions > * {
+  flex: 1;
+}
+.sidebar-note {
+  font-size: 12px;
+  line-height: 1.8;
+  color: var(--muted);
+  margin: 12px 0 0;
+}
+.saved-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 12px;
+}
+.saved-heading h2 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.saved-list {
+  display: grid;
+  gap: 8px;
+}
+.saved-player {
+  text-align: left;
+  padding: 13px 14px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  display: grid;
+  gap: 5px;
+  width: 100%;
+}
+.saved-player:hover {
+  background: var(--la-card-surface-95);
+}
+.saved-player.selected {
+  border-color: color-mix(in srgb, #729be8 65%, transparent);
+  background: color-mix(in srgb, #729be8 9%, transparent);
+}
+.saved-player strong {
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.saved-player span,
+.saved-player small {
+  font-size: 11px;
+  color: var(--muted);
+}
+.sidebar-footer {
+  margin-top: auto;
+  padding-top: 24px;
+  font-size: 11px;
+  line-height: 1.9;
+  color: var(--muted);
+}
+.report-area {
+  padding: 28px 36px 60px;
+  overflow: auto;
+  min-width: 0;
+  scrollbar-gutter: stable;
+}
+.player-heading {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding-bottom: 20px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid var(--border);
+}
+.player-heading h2 {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.player-heading span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.welcome {
+  max-width: 620px;
+  margin: 14vh auto 0;
+  text-align: center;
+}
+.welcome > .n-icon {
+  color: #729be8;
+}
+.welcome h2 {
+  margin: 24px 0 14px;
+  font-size: 30px;
+  font-weight: 650;
+  text-wrap: balance;
+}
+.welcome p {
+  color: var(--muted);
+  line-height: 1.9;
+  margin: 0 auto 26px;
+  max-width: 52ch;
+}
+.welcome p.welcome-note {
+  font-size: 12px;
+  margin-top: 20px;
+}
+@media (max-width: 1100px) {
+  .workspace {
+    grid-template-columns: 230px minmax(0, 1fr);
+  }
+  .report-area {
+    padding: 24px 22px 50px;
+  }
+  .sidebar {
+    padding: 24px 16px;
+  }
+}
