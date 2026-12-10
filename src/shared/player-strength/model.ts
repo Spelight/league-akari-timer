@@ -77,13 +77,17 @@ function potential(
     .filter((g) => g.position === position)
     .toSorted((a, b) => a.playedAt - b.playedAt || a.gameId - b.gameId)
   const empty = { position, range: null, blocks: [], count: valid.length }
-  if (valid.length < 50) return { status: 'insufficient', ...empty }
+  if (!valid.length) return { status: 'unavailable', ...empty }
+  const positionResult = summarize(valid)
+  const positionRange = positionResult.range!
+  const shrink = positionResult.effectiveCount / (positionResult.effectiveCount + 20)
+  // Use smaller independent blocks for short samples; a single match still gets a reference.
+  const blockSize = Math.min(10, Math.max(1, Math.floor(valid.length / 5)))
   const blocks: StrengthBlock[] = []
-  for (let i = valid.length % 10; i < valid.length; i += 10) {
-    const block = valid.slice(i, i + 10),
+  for (let i = valid.length % blockSize; i < valid.length; i += blockSize) {
+    const block = valid.slice(i, i + blockSize),
       result = summarize(block)
     // Use the full position sample for shrinkage; short blocks must not get a different scale.
-    const shrink = summarize(valid).effectiveCount / (summarize(valid).effectiveCount + 20)
     const center = result.anchor! + 4 * shrink * result.performance!
     blocks.push({
       gameIds: block.map((g) => g.gameId),
@@ -93,9 +97,9 @@ function potential(
     })
   }
   const ranked = blocks.toSorted((a, b) => b.center - a.center || b.to - a.to)
-  const positionRange = summarize(valid).range!
+  if (ranked.length === 1) return { status: 'provisional', ...empty, range: positionRange, blocks }
   if (ranked[1].center < positionRange.center + 1)
-    return { status: 'not-demonstrated', ...empty, blocks }
+    return { status: 'not-demonstrated', ...empty, range: positionRange, blocks }
   return {
     status: 'supported',
     position,
@@ -245,8 +249,8 @@ export function analyzeStrength(input: StrengthModelInput): StrengthReport {
       coverage: mean(games.map((g) => g.coverage)) ?? 0,
       anchor: result.anchor,
       performance: result.performance,
-      range: result.valid.length >= 20 ? result.range : null,
-      saturated: result.valid.length >= 20 && (result.performance ?? 0) >= 0.8,
+      range: result.range,
+      saturated: (result.performance ?? 0) >= 0.8,
       dimensions,
       potential: potential(result, request.position),
       validation: null,
@@ -254,6 +258,25 @@ export function analyzeStrength(input: StrengthModelInput): StrengthReport {
     }
   })
   return { modelVersion: MODEL_VERSION, generatedAt: now, request, queues }
+}
+
+/** Reuse saved v1 evidence without refetching ranks or overwriting the historical report. */
+export function refreshStrengthReport(report: StrengthReport): StrengthReport {
+  if (report.modelVersion !== 'strength-v1.0.0') return report
+  return {
+    ...report,
+    modelVersion: MODEL_VERSION,
+    queues: report.queues.map((queue) => {
+      const result = summarize(queue.games)
+      return {
+        ...queue,
+        range: result.range,
+        saturated: (result.performance ?? 0) >= 0.8,
+        potential: potential(result, report.request.position),
+        validation: null
+      }
+    })
+  }
 }
 
 export function validatePrevious(report: StrengthReport, previous: StrengthReport[]) {
@@ -280,7 +303,7 @@ export function validatePrevious(report: StrengthReport, previous: StrengthRepor
       generatedAt: before.generatedAt,
       nextGames: after.length,
       originalRange: original,
-      observedRange: after.length >= 20 ? summarize(after).range : null
+      observedRange: summarize(after).range
     }
   }
   return report

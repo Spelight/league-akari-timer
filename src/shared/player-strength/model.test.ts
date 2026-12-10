@@ -5,8 +5,15 @@ import type { Game, GameTimeline } from '../types/league-client/match-history'
 import type { SgpMatchHistoryLol } from '../types/sgp/match-history'
 import { extractGame, participants, qualifies } from './extract'
 import { DAY, contrast, median } from './math'
-import { analyzeStrength, selectSnapshot, summarize, validatePrevious } from './model'
 import {
+  analyzeStrength,
+  refreshStrengthReport,
+  selectSnapshot,
+  summarize,
+  validatePrevious
+} from './model'
+import {
+  MODEL_VERSION,
   POSITIONS,
   type RankSnapshot,
   type RankedQueue,
@@ -40,7 +47,7 @@ function synthetic(count = 20, queue: RankedQueue = 420, roleIndex = 0): Strengt
     game.summary.data.json.participants[roleIndex].puuid = 'subject'
     return game
   })
-  const ranks: RankSnapshot[] = participants(games[0].summary)
+  const ranks: RankSnapshot[] = participants((games[0] ?? fixture(queue)).summary)
     .filter((p) => p.puuid !== 'subject')
     .map((p) => ({
       serverId: 'TEST',
@@ -190,8 +197,45 @@ describe('model invariants', () => {
     expect(contrast(100, 0)).toBe(1)
     expect(contrast(10, 1, true)).toBe(-1)
   })
-  it('requires twenty eligible matches and removes duplicates before counting', () => {
-    expect(analyzeStrength(synthetic(19)).queues[0].range).toBeNull()
+  it.each([1, 2, 7, 19, 49])(
+    'calculates recent and potential ranges with %i eligible games',
+    (count) => {
+      const report = analyzeStrength(synthetic(count)).queues[0]
+      expect(report.validCount).toBe(count)
+      expect(report.range).not.toBeNull()
+      expect(report.potential.range).not.toBeNull()
+      expect(report.potential.status).toBe(count === 1 ? 'provisional' : 'not-demonstrated')
+      const ids = report.potential.blocks.flatMap((b) => b.gameIds)
+      expect(new Set(ids).size).toBe(ids.length)
+      expect(
+        report.potential.blocks.every((b) => b.gameIds.length >= 1 && b.gameIds.length <= 10)
+      ).toBe(true)
+    }
+  )
+  it('does not invent a range without games or usable rank evidence', () => {
+    const empty = analyzeStrength(synthetic(0)).queues[0]
+    expect(empty.range).toBeNull()
+    expect(empty.potential.status).toBe('unavailable')
+    const noRanks = synthetic(1)
+    noRanks.ranks = []
+    const report = analyzeStrength(noRanks).queues[0]
+    expect(report.range).toBeNull()
+    expect(report.games[0].reasons).toContain('ranks')
+  })
+  it('recalculates saved reports without changing evidence or historical snapshots', () => {
+    const expected = analyzeStrength(synthetic(14))
+    const saved = structuredClone(expected)
+    saved.modelVersion = 'strength-v1.0.0'
+    saved.queues[0].range = null
+    Object.assign(saved.queues[0].potential, { status: 'insufficient', range: null, blocks: [] })
+    const original = structuredClone(saved)
+    const refreshed = refreshStrengthReport(saved)
+    expect(refreshed).toEqual(expected)
+    expect(refreshed.modelVersion).toBe(MODEL_VERSION)
+    expect(saved).toEqual(original)
+    expect(refreshStrengthReport(expected)).toEqual(expected)
+  })
+  it('removes duplicate games before calculating and returns deterministic ranges', () => {
     const input = synthetic()
     input.games.push(structuredClone(input.games[0]))
     const report = analyzeStrength(input).queues[0]
@@ -310,12 +354,12 @@ describe('model invariants', () => {
     expect(potential.status).toBe('supported')
     expect(potential.blocks).toHaveLength(2)
     expect(new Set(potential.blocks.flatMap((b: StrengthBlock) => b.gameIds)).size).toBe(20)
-    expect(analyzeStrength(synthetic(49)).queues[0].potential.status).toBe('insufficient')
+    expect(analyzeStrength(synthetic(49)).queues[0].potential.range).not.toBeNull()
   })
   it('checks only genuinely new later games against an archived report', () => {
     const input = synthetic(),
       before = analyzeStrength(input)
-    const later = synthetic()
+    const later = synthetic(1)
     later.now += 3 * DAY
     later.request.to = later.now
     for (const game of later.games)
@@ -325,7 +369,7 @@ describe('model invariants', () => {
         game.summary.data.json.gameCreation += 3 * DAY
       }
     const result = validatePrevious(analyzeStrength(later), [before]).queues[0].validation
-    expect(result?.nextGames).toBe(20)
+    expect(result?.nextGames).toBe(1)
     expect(result?.observedRange).not.toBeNull()
   })
 })

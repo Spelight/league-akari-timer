@@ -10,7 +10,7 @@
         {{
           report.range
             ? `${rankLabel(report.range.lower, t)} — ${rankLabel(report.range.upper, t)}`
-            : t('strength.insufficient')
+            : t(report.selectedCount ? 'strength.noRankReference' : 'strength.noMatches')
         }}
       </h4>
       <p v-if="report.range">
@@ -21,7 +21,12 @@
           })
         }}
       </p>
-      <p v-else>{{ t('strength.insufficientSummary', { count: report.validCount }) }}</p>
+      <p v-else>
+        {{
+          t(report.selectedCount ? 'strength.noRankReferenceSummary' : 'strength.noMatchesSummary')
+        }}
+      </p>
+      <p v-if="report.range" class="muted">{{ t('strength.sampleNote') }}</p>
       <div class="sample-line">
         <span>{{ t('strength.samples', { count: report.selectedCount }) }}</span
         ><span>{{ t('strength.validSamples', { count: report.validCount }) }}</span
@@ -58,7 +63,7 @@
           })
         }}
       </p>
-      <div v-if="report.potential.status === 'supported'" class="blocks">
+      <div v-if="report.potential.blocks.length" class="blocks">
         <NButton
           v-for="block in report.potential.blocks"
           :key="block.from"
@@ -66,7 +71,7 @@
           size="small"
           @click="filterBlock(block.gameIds)"
           >{{ date(block.from) }} — {{ date(block.to) }} ·
-          {{ t('strength.blockEvidence') }}</NButton
+          {{ t('strength.blockEvidence', { count: block.gameIds.length }) }}</NButton
         >
       </div>
     </section>
@@ -352,9 +357,7 @@ const filteredGames = computed(() =>
     : report.games
 )
 const pageGames = computed(() => filteredGames.value.slice((page.value - 1) * 10, page.value * 10))
-const comparable = computed(() =>
-  DIMENSIONS.filter((d) => report.dimensions[d].count >= 5 && report.dimensions[d].score !== null)
-)
+const comparable = computed(() => DIMENSIONS.filter((d) => report.dimensions[d].score !== null))
 const strongest = computed(
   () =>
     comparable.value

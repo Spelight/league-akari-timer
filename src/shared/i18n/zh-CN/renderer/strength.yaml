@@ -1,7 +1,7 @@
 strength:
   title: 实力分析
   history: 战绩
-  description: 结合对位表现与每局九人的段位，观察近期实力和能重复打出的较高水平。
+  description: '结合对位表现与每局九人的段位，直接计算近期实力和较高表现参考。'
   queue: 排位队列
   solo: 单双排
   flex: 灵活排位
@@ -19,20 +19,18 @@ strength:
   cleared: 实力分析数据已清除
   localNote: 本地计算 · 不上传个人数据
   generated: 报告生成于
-  cached: 上次保存的报告，点击开始分析可按当前筛选更新
+  cached: '使用已保存的对局证据计算；点击开始分析可更新数据和筛选'
   method: 如何计算
-  methodText: "对位敌人占 50%，敌方段位中位数占 25%，四名队友段位中位数占 25%，组成每局强度参照。自己的段位不参与计算。\n五个位置使用不同表现权重，结合近期程度、数据完整度和样本收缩生成参考区间。至少 20 场有效样本才显示区间。\n潜力需要同位置至少 50 场，取第二高的独立 10 场区块，避免一场超常发挥抬高结果。参数为实验规则，不代表官方隐藏分或经过验证的段位换算。"
+  methodText: "对位敌人占 50%，敌方段位中位数占 25%，四名队友段位中位数占 25%，组成每局强度参照。自己的段位不参与计算。\n不设最低场次，1 场有效对局也直接给出区间；样本量只影响表现修正的收缩，不阻止显示结果。\n潜力按已有场次自动分组，每组 1～10 场，参考第二高的独立分组。只有 1 场时给出单场参考，不把它称为可重复上沿。参数为实验规则，不代表官方隐藏分。"
   loadingNote: 首次分析需要补充时间线和其他玩家段位，可随时取消；已取得的数据会留在本机供重试使用。
   emptyTitle: 看清表现，也看清对手
-  emptyText: 选择排位和场次后开始分析。报告会把结论、图表和逐局证据放在一起；样本不足时保留数据分析，说明还缺什么。
+  emptyText: '选择排位和场次后开始分析。1 场有效对局也会给出区间，报告同时展示依据、图表和逐局数据。'
   flowStrength: 对局强度
   flowPerformance: 位置表现
   flowRange: 实力区间
-  experimental: 实验模型 v1
+  experimental: '实验模型 v1.1'
   recentRange: 近期实力参考区间
-  insufficient: 暂不足以推测段位
-  rangeSummary: '在 {{count}} 场符合条件的对局中，主要交手环境接近 {{rank}}。参考区间结合了个人对位表现及多场波动。'
-  insufficientSummary: '当前只有 {{count}} 场同时满足段位参照和数据完整度要求。达到 20 场后再给出区间，下面仍可查看已有证据。'
+  rangeSummary: '已使用 {{count}} 场有效对局计算，主要交手环境接近 {{rank}}。区间结合个人对位表现和已观察到的波动。'
   samples: '{{count}} 场'
   validSamples: '{{count}} 场参与推测'
   timelineSamples: '{{count}} 场有时间线'
@@ -45,23 +43,23 @@ strength:
   relativePerformance: 加入表现修正
   trendDescription: 按比赛时间排列，虚线为对局段位参照，实线为加入个人表现修正后的逐局参考。
   noTrend: 缺少足够的段位参照，暂不绘制段位走势；五维对位数据仍可查看。
-  potential: 上分潜力参考
+  potential: '上分潜力参考'
   potentialText:
-    insufficient: '{{position}}目前有 {{count}} 场有效样本。至少需要 50 场，才能判断较高水平是否能在独立区块中重复出现。'
-    not-demonstrated: '{{position}}的 {{count}} 场样本中，尚未发现稳定高于近期水平的表现。这不表示无法进步。'
-    supported: '{{position}}至少有两个独立的 10 场区块支持这个较高水平。它是可重复表现的参考，不预测多少场必定晋级。'
-  blockEvidence: 查看这 10 场证据
+    unavailable: '当前没有可用的同位置对局证据。'
+    provisional: '{{position}}目前使用 {{count}} 场计算，先给出单场表现参考；尚无第二组比赛验证重复性。'
+    not-demonstrated: '已按 {{position}}的 {{count}} 场计算，当前潜力参考与近期水平一致；分组表现未形成更高的共同上沿。'
+    supported: '已按 {{position}}的 {{count}} 场分组，取较高的两个独立分组中较低的一组作为参考。每组场数见下方，短分组不代表长期稳定水平。'
   dimensions: 五维对位表现
   dimensionLegend: 左侧落后 · 中线持平 · 右侧领先
   strongDimension: '{{dimension}}是这组样本中相对明确的优势，比较依据来自 {{count}} 场有对应数据的比赛。'
   weakDimension: '{{dimension}}是目前较值得关注的一项，{{count}} 场有效比较整体低于对位。'
-  balanced: 现有数据没有形成足够明确、持续的优势或短板。可以展开各维度查看数值与覆盖场次。
+  balanced: '这组数据的对位差异较小，暂未发现明显优势或短板。可展开各维度查看原始数值。'
   averageEvidence: 所选样本均值
   self: 本人
   opponent: 对位
   noMetrics: 此维度没有可成对比较的数据。
   validation: 后续对局检验
-  validationText: '自 {{date}} 的报告后，已找到 {{count}} 场新的有效比赛。满 20 场后展示后续表现区间，用于观察结果是否复现。'
+  validationText: '自 {{date}} 的报告后，已找到 {{count}} 场新的有效比赛。有新比赛即计算后续表现区间。'
   validationRange: '原参考区间：{{before}}；后续比赛表现：{{after}}。这是复现观察，不是预测准确率。'
   evidence: 逐局证据
   evidenceHint: 展开一局，查看对位原始值、九人段位及该局是否参与推测。
@@ -165,3 +163,9 @@ strength:
     healing: 对队友治疗
     shielding: 对队友护盾
     crowdControl: 控制时长
+  noRankReference: '没有可计算的对局数据'
+  noRankReferenceSummary: '这些对局缺少可用的段位参照或对位数据。下面会说明具体缺项；已有表现数据仍可查看。'
+  noMatches: '当前筛选没有比赛'
+  noMatchesSummary: '调整排位、位置、英雄或日期后重新分析。'
+  sampleNote: '已按现有场次直接计算。场次较少时，结果更容易随下一场变化。'
+  blockEvidence: '查看这 {{count}} 场证据'

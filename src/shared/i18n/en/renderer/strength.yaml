@@ -3,7 +3,7 @@ strength:
   recordSummary: '{{wins}} wins in {{count}} games; weighted effective sample size {{effective}}. Win rate and KDA are context only, without additional points.'
   title: Performance analysis
   history: Match history
-  description: Compare role performance and the other nine players’ ranks to explore recent strength and repeatable potential.
+  description: 'Use matchup performance and the other nine players’ ranks to calculate recent strength and a higher-performance reference.'
   queue: Ranked queue
   solo: Solo / Duo
   flex: Ranked Flex
@@ -21,20 +21,18 @@ strength:
   cleared: Analysis data cleared
   localNote: Calculated locally · No personal data uploads
   generated: Report generated
-  cached: Saved report; analyze to apply current filters
+  cached: 'Calculated from saved match evidence; analyze to update data and filters'
   method: How it works
-  methodText: "The lane opponent contributes 50%, enemy median rank 25%, and the other four allies’ median 25% to match strength. The analyzed player’s own rank is excluded.\nRole-specific performance, data coverage, recency and sample shrinkage produce an experimental range after at least 20 eligible games.\nPotential needs 50 games in one role and uses the second-best independent ten-game block. These are published heuristic rules, not a calibrated conversion or official MMR."
+  methodText: "The lane opponent contributes 50%, enemy median rank 25%, and the other four allies’ median 25%. The analyzed player’s own rank is excluded.\nThere is no minimum match count: one eligible game produces a range. Sample size affects adjustment shrinkage without hiding the result.\nPotential uses adaptive independent blocks of 1–10 games and their second-highest result. A single game provides a provisional reference, not evidence of repeatability. These are experimental rules, not official MMR."
   loadingNote: The first analysis fetches timelines and other players’ ranks. You can cancel and retry using data already cached locally.
   emptyTitle: Understand the performance and its competition
-  emptyText: Choose a queue and sample size. The report connects conclusions, charts and match evidence. Limited samples still provide statistics and explain what is missing.
+  emptyText: 'Choose a queue and sample size. Even one eligible game produces a range, with explanations, charts and match evidence.'
   flowStrength: Competition
   flowPerformance: Role performance
   flowRange: Reference range
-  experimental: Experimental v1
+  experimental: 'Experimental v1.1'
   recentRange: Recent performance range
-  insufficient: Not enough evidence to estimate rank
-  rangeSummary: 'The {{count}} eligible matches were mainly played around {{rank}}. The range also accounts for individual matchup performance and variation.'
-  insufficientSummary: 'Only {{count}} matches meet rank-reference and coverage requirements. A range needs 20; available evidence is shown below.'
+  rangeSummary: 'Calculated using {{count}} eligible games, mainly played around {{rank}}, with individual matchup adjustments and observed variation.'
   samples_one: '{{count}} game'
   samples_other: '{{count}} games'
   validSamples_one: '{{count}} eligible game'
@@ -48,23 +46,23 @@ strength:
   relativePerformance: With performance adjustment
   trendDescription: Chronological matches. The dashed line shows rank-based competition; the solid line includes the individual performance adjustment.
   noTrend: Rank references are insufficient for a rank trend. Available role comparisons remain below.
-  potential: Repeatable potential
+  potential: 'Potential reference'
   potentialText:
-    insufficient: '{{position}} has {{count}} eligible games. At least 50 are needed to check for repeatable stronger performance in independent blocks.'
-    not-demonstrated: 'The {{count}} {{position}} games do not yet demonstrate repeatable performance above the recent level. This does not rule out improvement.'
-    supported: 'At least two independent ten-game {{position}} blocks support this higher level. It does not predict how many games will earn a promotion.'
-  blockEvidence: View these ten games
+    unavailable: 'No usable same-role match evidence is available.'
+    provisional: 'Calculated from {{count}} {{position}} game. This is a single-game reference; there is no second independent block to check repeatability.'
+    not-demonstrated: 'Calculated from {{count}} {{position}} games. The potential reference matches the recent level because the blocks do not establish a higher common level.'
+    supported: 'Calculated from {{count}} {{position}} games using the lower of the two strongest independent blocks. Match counts are shown below; short blocks do not establish long-term consistency.'
   dimensions: Five role dimensions
   dimensionLegend: Behind ← Even → Ahead
   strongDimension: '{{dimension}} is a relative strength in {{count}} comparable games.'
   weakDimension: '{{dimension}} trails the matchup overall across {{count}} comparable games.'
-  balanced: The evidence does not show a sufficiently consistent advantage or weakness. Select a dimension to inspect values and coverage.
+  balanced: 'This sample shows no clear matchup advantage or weakness. Select a dimension to inspect the observations.'
   averageEvidence: Selected sample averages
   self: Player
   opponent: Opponent
   noMetrics: No paired observations are available for this dimension.
   validation: Subsequent match check
-  validationText: '{{count}} new eligible games were found since the report from {{date}}. At 20 games, their performance range will be shown for comparison.'
+  validationText: 'New eligible games since {{date}}: {{count}}. Subsequent performance is calculated as soon as a new game is available.'
   validationRange: 'Original range: {{before}}. Subsequent performance: {{after}}. This is a replication check, not prediction accuracy.'
   evidence: Match evidence
   evidenceHint: Expand a game to inspect paired metrics, nine rank references and eligibility.
@@ -174,3 +172,10 @@ strength:
     healing: Ally healing
     shielding: Ally shielding
     crowdControl: Crowd-control duration
+  noRankReference: 'No usable match evidence'
+  noRankReferenceSummary: 'These matches lack usable rank references or paired metrics. Specific gaps and available performance data are shown below.'
+  noMatches: 'No matches in this selection'
+  noMatchesSummary: 'Adjust the queue, role, champion or date range and analyze again.'
+  sampleNote: 'Calculated from the available games. Small samples can change more with the next match.'
+  blockEvidence_one: 'View this {{count}} game'
+  blockEvidence_other: 'View these {{count}} games'

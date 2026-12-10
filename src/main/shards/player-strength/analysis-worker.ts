@@ -1,5 +1,8 @@
 import { parentPort, workerData } from 'node:worker_threads'
-import { analyzeStrength } from '@shared/player-strength/model'
-import type { StrengthModelInput } from '@shared/player-strength/types'
+import { analyzeStrength, refreshStrengthReport } from '@shared/player-strength/model'
+import type { StrengthModelInput, StrengthReport } from '@shared/player-strength/types'
 
-parentPort!.postMessage(analyzeStrength(workerData as StrengthModelInput))
+const input = workerData as StrengthModelInput | { cachedReport: StrengthReport }
+parentPort!.postMessage(
+  'cachedReport' in input ? refreshStrengthReport(input.cachedReport) : analyzeStrength(input)
+)

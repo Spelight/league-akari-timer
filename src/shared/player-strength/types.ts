@@ -1,7 +1,7 @@
 import type { LcuOrSgpGameDetails, LcuOrSgpGameSummary } from '../data-adapter/wrapper'
 
 export const STRENGTH_NAMESPACE = 'player-strength-main'
-export const MODEL_VERSION = 'strength-v1.0.0'
+export const MODEL_VERSION = 'strength-v1.1.0'
 export const POSITIONS = ['TOP', 'JUNGLE', 'MIDDLE', 'BOTTOM', 'UTILITY'] as const
 export const DIMENSIONS = ['lane', 'conversion', 'survival', 'teamwork', 'vision'] as const
 export type Position = (typeof POSITIONS)[number]
@@ -127,7 +127,7 @@ export interface StrengthQueueReport {
   saturated: boolean
   dimensions: Record<Dimension, { score: number | null; impact: number | null; count: number }>
   potential: {
-    status: 'insufficient' | 'not-demonstrated' | 'supported'
+    status: 'unavailable' | 'provisional' | 'not-demonstrated' | 'supported'
     position: Position | null
     range: RankRange | null
     blocks: StrengthBlock[]

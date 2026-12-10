@@ -1,6 +1,7 @@
 import { validatePrevious } from '@shared/player-strength/model'
 import {
   STRENGTH_NAMESPACE,
+  type StrengthModelInput,
   type StrengthProgress,
   type StrengthReport,
   type StrengthRequest
@@ -70,36 +71,7 @@ export class StrengthAnalysisController {
       const input = await this._loader.load(request, abort.signal, progress)
       abort.signal.throwIfAborted()
       progress({ stage: 'analysis', completed: 0, total: 1, queue: request.queues[0] })
-      const report = await new Promise<StrengthReport>((resolve, reject) => {
-        let worker: Worker
-        try {
-          worker = createWorker({ workerData: input })
-        } catch (error) {
-          reject(error)
-          return
-        }
-        const stop = () => {
-          void worker.terminate()
-          reject(new Error('cancelled'))
-        }
-        abort.signal.addEventListener('abort', stop, { once: true })
-        const clean = () => abort.signal.removeEventListener('abort', stop)
-        worker.once('message', (value) => {
-          clean()
-          resolve(value)
-          void worker.terminate()
-        })
-        worker.once('error', (error) => {
-          clean()
-          reject(error)
-        })
-        worker.once('exit', () => {
-          clean()
-          // A successful message has already settled the promise; an exit without one is a failure.
-          reject(new Error('analysisFailed'))
-        })
-        if (abort.signal.aborted) stop()
-      })
+      const report = await this._runWorker(input, abort.signal)
       abort.signal.throwIfAborted()
       const key = `reports:${request.serverId}:${request.puuid}`
       const previous = (await this._cache.get<StrengthReport[]>(key)) ?? []
@@ -132,7 +104,64 @@ export class StrengthAnalysisController {
       this._clearing = false
     }
   }
+  private _runWorker(
+    input: StrengthModelInput | { cachedReport: StrengthReport },
+    signal: AbortSignal
+  ) {
+    signal.throwIfAborted()
+    return new Promise<StrengthReport>((resolve, reject) => {
+      let worker: Worker
+      try {
+        worker = createWorker({ workerData: input })
+      } catch (error) {
+        reject(error)
+        return
+      }
+      const stop = () => {
+        void worker.terminate()
+        reject(new Error('cancelled'))
+      }
+      signal.addEventListener('abort', stop, { once: true })
+      const clean = () => signal.removeEventListener('abort', stop)
+      worker.once('message', (value) => {
+        clean()
+        resolve(value)
+        void worker.terminate()
+      })
+      worker.once('error', (error) => {
+        clean()
+        reject(error)
+      })
+      worker.once('exit', () => {
+        clean()
+        // A successful message has already settled the promise; an exit without one is a failure.
+        reject(new Error('analysisFailed'))
+      })
+      if (signal.aborted) stop()
+    })
+  }
   async latest(serverId: string, puuid: string) {
-    return (await this._cache.get<StrengthReport[]>(`reports:${serverId}:${puuid}`))?.[0] ?? null
+    if (this._clearing) return null
+    const abort = new AbortController()
+    const job = {
+      id: `cached:${serverId}:${puuid}`,
+      abort,
+      done: Promise.resolve() as Promise<unknown>
+    }
+    this._running.add(job)
+    job.done = (async () => {
+      const saved =
+        (await this._cache.get<StrengthReport[]>(`reports:${serverId}:${puuid}`))?.[0] ?? null
+      abort.signal.throwIfAborted()
+      if (!saved || saved.modelVersion !== 'strength-v1.0.0') return saved
+      const updated = await this._runWorker({ cachedReport: saved }, abort.signal)
+      abort.signal.throwIfAborted()
+      return updated
+    })()
+    try {
+      return (await job.done) as StrengthReport | null
+    } finally {
+      this._running.delete(job)
+    }
   }
 }
