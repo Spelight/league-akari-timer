@@ -19,3 +19,15 @@ it('keeps the review special edition out of ordinary timer update checks', () =>
   expect(result?.isNew).toBe(true)
   expect(resolveForkRelease([release('1.9.0-beta.review.20270101.1')], '1.5.3')).toBeNull()
 })
+
+it('never offers the standalone analyzer as a timer update', () => {
+  expect(
+    resolveForkRelease(
+      [release('9.0.0-beta.analyzer.20261211.1'), release('1.5.3-beta.timer.20261211.1')],
+      '1.5.3-beta.timer.20261210.2'
+    )?.version
+  ).toBe('1.5.3-beta.timer.20261211.1')
+  expect(
+    resolveForkRelease([release('9.0.0-beta.analyzer.20261211.1')], '1.5.3-beta.timer.20261211.1')
+  ).toBeNull()
+})

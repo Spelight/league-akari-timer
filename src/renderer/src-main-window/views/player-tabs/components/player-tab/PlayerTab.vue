@@ -5,27 +5,7 @@
         <div class="mx-auto w-full max-w-191 pt-10 pb-4 @[1280px]:max-w-312">
           <PlayerTabHeader class="mb-6 h-28 px-4" />
 
-          <div class="mb-5 flex gap-2 px-4" role="tablist" :aria-label="t('strength.title')">
-            <NButton
-              role="tab"
-              :aria-selected="!showStrength"
-              :type="!showStrength ? 'primary' : 'default'"
-              secondary
-              @click="showStrength = false"
-              >{{ t('strength.history') }}</NButton
-            >
-            <NButton
-              role="tab"
-              :aria-selected="showStrength"
-              :type="showStrength ? 'primary' : 'default'"
-              secondary
-              @click="showStrength = true"
-              >{{ t('strength.title') }}</NButton
-            >
-          </div>
-          <StrengthPanel v-if="showStrength" class="px-4" :puuid="puuid" :server-id="sgpServerId" />
-
-          <div v-show="!showStrength" class="box-border px-4 @[764px]:px-0">
+          <div class="box-border px-4 @[764px]:px-0">
             <div ref="stickySentinelEl" class="h-0 w-full"></div>
 
             <div
@@ -155,7 +135,6 @@ import MatchHistoryPagination from './widgets/match-history-pagination'
 import PlayerTabHeader from './widgets/PlayerTabHeader.vue'
 import CollectModeProgress from './widgets/match-history-filters/CollectModeProgress.vue'
 import PlayerTabSidebarContent from './PlayerTabSidebarContent.vue'
-import StrengthPanel from './strength/StrengthPanel.vue'
 
 const { id, puuid, sgpServerId } = defineProps<{
   id: string
@@ -180,7 +159,6 @@ const layoutContainerEl = useTemplateRef('layoutContainerEl')
 const { width: layoutWidth } = useElementSize(layoutContainerEl)
 const isCompactLayout = computed(() => layoutWidth.value < PLAYER_TAB_WIDE_MIN_WIDTH)
 const showSidebarDrawer = ref(false)
-const showStrength = ref(false)
 
 const isCurrentTab = computed(() => {
   return pts.currentTabId === id
